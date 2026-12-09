@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { router } from 'expo-router';
-import { Check, CircleArrowLeft, CircleArrowRight } from 'lucide-react-native';
+import { Check, CircleArrowLeft, CircleArrowRight, Maximize2, X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountButton } from '@/components/AccountButton';
 import { AppButton } from '@/components/AppButton';
-import { HowToPreview, type HowToPreviewVariant } from '@/components/HowToPreview';
 import { Screen } from '@/components/Screen';
 import { useI18n } from '@/i18n/LanguageProvider';
 import type { TranslationKey } from '@/i18n/translations';
@@ -16,51 +16,69 @@ type HowToPage = {
   title: TranslationKey;
   subtitle: TranslationKey;
   body: TranslationKey;
-  variant: HowToPreviewVariant;
+  image: ImageSourcePropType;
+  aspectRatio: number;
   rules?: TranslationKey[];
   note?: TranslationKey;
 };
+
+const SCREENSHOT_RATIO = 1179 / 2556;
+const ROUND_IMAGE_RATIO = 1264 / 848;
 
 const PAGES: HowToPage[] = [
   {
     title: 'howto.page1.title',
     subtitle: 'howto.page1.subtitle',
     body: 'howto.page1.body',
-    variant: 'setup',
+    image: require('../../assets/images/team.png'),
+    aspectRatio: SCREENSHOT_RATIO,
   },
   {
     title: 'howto.page2.title',
     subtitle: 'howto.page2.subtitle',
     body: 'howto.page2.body',
-    variant: 'words',
+    image: require('../../assets/images/instellingen.png'),
+    aspectRatio: SCREENSHOT_RATIO,
   },
   {
     title: 'howto.page3.title',
     subtitle: 'howto.page3.subtitle',
     body: 'howto.page3.body',
-    variant: 'describe',
-    rules: ['rounds.describe.rule2', 'rounds.describe.rule3', 'rounds.describe.rule4'],
+    image: require('../../assets/images/woorden-kiezen.png'),
+    aspectRatio: SCREENSHOT_RATIO,
   },
   {
     title: 'howto.page4.title',
     subtitle: 'howto.page4.subtitle',
     body: 'howto.page4.body',
-    variant: 'act',
-    rules: ['rounds.act.rule2', 'rounds.act.rule3'],
+    image: require('../../assets/images/verboden-woord.jpeg'),
+    aspectRatio: ROUND_IMAGE_RATIO,
+    rules: ['rounds.describe.rule2', 'rounds.describe.rule3', 'rounds.describe.rule4'],
   },
   {
     title: 'howto.page5.title',
     subtitle: 'howto.page5.subtitle',
     body: 'howto.page5.body',
-    variant: 'oneword',
+    image: require('../../assets/images/uitbeelden.jpeg'),
+    aspectRatio: ROUND_IMAGE_RATIO,
+    rules: ['rounds.act.rule2', 'rounds.act.rule3'],
+  },
+  {
+    title: 'howto.page6.title',
+    subtitle: 'howto.page6.subtitle',
+    body: 'howto.page6.body',
+    image: require('../../assets/images/1woord.jpeg'),
+    aspectRatio: ROUND_IMAGE_RATIO,
     rules: ['rounds.oneword.rule2', 'rounds.oneword.rule3'],
-    note: 'howto.page5.note',
+    note: 'howto.page6.note',
   },
 ];
 
 export default function HowToPlayScreen() {
   const { t } = useI18n();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const tracked = useRef(false);
   const page = PAGES[step];
   const isFirst = step === 0;
@@ -139,14 +157,62 @@ export default function HowToPlayScreen() {
       contentStyle={styles.content}
     >
       <View style={styles.pageHeader}>
-        <Text style={styles.eyebrow}>{t('howto.stepOf', { n: step + 1, total: PAGES.length })}</Text>
         <Text style={styles.pageTitle}>{t(page.title)}</Text>
-        <Text style={styles.pageSubtitle}>{t(page.subtitle)}</Text>
+        <Text style={styles.body}>{t(page.body)}</Text>
       </View>
 
-      <HowToPreview variant={page.variant} />
+      <View style={styles.imageSection}>
+        <View style={styles.imageWrap}>
+          <Image
+            source={page.image}
+            style={[styles.pageImage, { aspectRatio: page.aspectRatio }]}
+            resizeMode="contain"
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={t(page.title)}
+          />
+          <Pressable
+            style={styles.zoomButton}
+            onPress={() => {
+              haptics.light();
+              setZoomed(true);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('howto.zoom')}
+          >
+            <Maximize2 size={18} color={colors.text} strokeWidth={2.4} />
+          </Pressable>
+        </View>
+      </View>
 
-      <Text style={styles.body}>{t(page.body)}</Text>
+      <Modal visible={zoomed} transparent animationType="fade" onRequestClose={() => setZoomed(false)}>
+        <Pressable style={styles.zoomModal} onPress={() => setZoomed(false)}>
+          <View style={[styles.zoomHeader, { top: Math.max(insets.top, spacing.md) }]}>
+            <View style={styles.zoomHeaderSide} />
+            <Text style={styles.zoomLabel}>{t('howto.example')}</Text>
+            <Pressable
+              style={styles.zoomClose}
+              onPress={() => setZoomed(false)}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+            >
+              <X size={22} color={colors.text} strokeWidth={2.4} />
+            </Pressable>
+          </View>
+          <Pressable style={styles.zoomContent} onPress={(e) => e.stopPropagation()}>
+            <Text style={styles.zoomTitle}>{t(page.title)}</Text>
+            <Image
+              source={page.image}
+              style={[styles.zoomImage, { aspectRatio: page.aspectRatio }]}
+              resizeMode="contain"
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={t(page.title)}
+            />
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {page.rules ? (
         <View style={styles.rulesCard}>
@@ -173,7 +239,7 @@ export default function HowToPlayScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { justifyContent: 'flex-start', gap: spacing.lg },
+  content: { justifyContent: 'flex-start', gap: spacing.xl },
   topBarSide: { width: 44 },
   steps: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   stepTrack: { flexDirection: 'row', alignItems: 'center' },
@@ -193,10 +259,63 @@ const styles = StyleSheet.create({
   stepLine: { width: 10, height: 2, borderRadius: 1, backgroundColor: colors.border },
   stepLineActive: { backgroundColor: colors.accent },
 
-  pageHeader: { gap: spacing.xs },
-  eyebrow: { fontFamily: fonts.body, color: colors.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.5, textTransform: 'uppercase' },
+  pageHeader: { gap: spacing.sm },
+  imageSection: { alignItems: 'center', marginTop: spacing.sm },
+  imageWrap: { width: '100%', alignSelf: 'stretch', position: 'relative' },
+  pageImage: {
+    width: '100%',
+    alignSelf: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    maxHeight: 320,
+  },
+  zoomButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(16, 19, 26, 0.72)',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  zoomModal: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.92)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+  },
+  zoomHeader: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 2,
+  },
+  zoomHeaderSide: { width: 44, height: 44 },
+  zoomClose: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  zoomContent: { width: '100%', maxWidth: 560, alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xxl },
+  zoomLabel: { fontFamily: fonts.body, color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', textAlign: 'center' },
+  zoomTitle: { fontFamily: fonts.display, color: colors.text, fontSize: 24, fontWeight: '400', letterSpacing: -0.5, textAlign: 'center', marginBottom: spacing.sm },
+  zoomImage: { width: '100%', maxHeight: '75%', alignSelf: 'center' },
   pageTitle: { fontFamily: fonts.display, color: colors.text, fontSize: 28, fontWeight: '400', letterSpacing: -0.8, lineHeight: 33 },
-  pageSubtitle: { fontFamily: fonts.body, color: colors.muted, fontSize: 15, lineHeight: 22, fontWeight: '600' },
   body: { fontFamily: fonts.body, color: colors.muted, fontSize: 15, lineHeight: 23 },
 
   rulesCard: {

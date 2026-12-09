@@ -73,8 +73,8 @@ export default function RoundIntroScreen() {
 
 const styles = StyleSheet.create({
   content: { justifyContent: 'flex-start' },
-  top: { gap: spacing.lg },
-  hero: { alignItems: 'center', gap: spacing.sm },
+  top: { gap: spacing.xl },
+  hero: { alignItems: 'center', gap: spacing.md },
   potBadge: { alignSelf: 'center' },
   heroImage: {
     width: '100%',
