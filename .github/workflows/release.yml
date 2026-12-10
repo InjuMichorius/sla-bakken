@@ -1,6 +1,9 @@
 name: Release
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       platform:
@@ -37,7 +40,7 @@ jobs:
           cache: npm
 
       - name: Setup EAS
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@v9
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
@@ -58,7 +61,9 @@ jobs:
           const fs = require('fs');
           const path = 'eas.json';
           const config = JSON.parse(fs.readFileSync(path, 'utf8'));
-          const ios = config.submit?.production?.ios ?? {};
+          config.submit = config.submit ?? {};
+          config.submit.production = config.submit.production ?? {};
+          const ios = config.submit.production.ios ?? {};
           if (process.env.APPLE_ID) ios.appleId = process.env.APPLE_ID;
           if (process.env.ASC_APP_ID) ios.ascAppId = process.env.ASC_APP_ID;
           if (process.env.APPLE_TEAM_ID) ios.appleTeamId = process.env.APPLE_TEAM_ID;
@@ -83,4 +88,4 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY_JSON }}
 
       - name: Build and submit
-        run: npx eas-cli@latest build --profile production --platform ${{ inputs.platform }} --non-interactive --auto-submit --wait
+        run: npx eas-cli@latest build --profile production --platform ${{ github.event.inputs.platform || 'ios' }} --non-interactive --auto-submit --wait

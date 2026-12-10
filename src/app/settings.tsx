@@ -14,7 +14,6 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmailAuthForm } from '@/components/EmailAuthForm';
 import { Screen } from '@/components/Screen';
 import { useI18n } from '@/i18n/LanguageProvider';
-import { LANGUAGE_OPTIONS } from '@/i18n/languages';
 import { haptics } from '@/lib/haptics';
 import { hasConfirmedProfileName } from '@/lib/profileName';
 import {
@@ -30,7 +29,7 @@ const VOLUME_STEPS = [25, 50, 75, 100];
 const isDev = process.env.NODE_ENV !== 'production';
 
 export default function SettingsScreen() {
-  const { t, language, setLanguage } = useI18n();
+  const { t } = useI18n();
   const { settings, setSoundEnabled, setVolume, toggleMuted, setHaptics, preview } = useFeedback();
   const {
     isConfigured: authConfigured,
