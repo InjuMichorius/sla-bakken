@@ -108,7 +108,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#0B0E14"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "extra": {
       "router": {},

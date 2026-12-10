@@ -11,6 +11,7 @@ export type TranslationEntry = { nl: string; en: string; de: string; fr: string 
 export const STRINGS = {
   /* Algemene begrippen */
   'common.back': { nl: 'Terug', en: 'Back', de: 'Zurück', fr: 'Retour' },
+  'common.home': { nl: 'Home', en: 'Home', de: 'Start', fr: 'Accueil' },
   'common.cancel': { nl: 'Annuleren', en: 'Cancel', de: 'Abbrechen', fr: 'Annuler' },
   'common.close': { nl: 'Sluiten', en: 'Close', de: 'Schließen', fr: 'Fermer' },
   'common.save': { nl: 'Opslaan', en: 'Save', de: 'Speichern', fr: 'Enregistrer' },
@@ -115,6 +116,7 @@ export const STRINGS = {
 
   /* Instellingen */
   'settings.title': { nl: 'Instellingen', en: 'Settings', de: 'Einstellungen', fr: 'Paramètres' },
+  'settings.language': { nl: 'Taal', en: 'Language', de: 'Sprache', fr: 'Langue' },
   'settings.soundsSection': { nl: 'Geluiden', en: 'Sounds', de: 'Töne', fr: 'Sons' },
   'settings.soundsOn': { nl: 'Geluiden aan', en: 'Sounds on', de: 'Sounds an', fr: 'Sons activés' },
   'settings.soundsOnHint': { nl: 'Schakelaar voor alle geluiden in de app', en: 'Switch for all sounds in the app', de: 'Schalter für alle Geräusche in der App', fr: 'Commutateur pour tous les sons dans l\'app' },
@@ -135,6 +137,17 @@ export const STRINGS = {
   'settings.deleteAccountTitle': { nl: 'Account verwijderen?', en: 'Delete account?', de: 'Konto löschen?', fr: 'Supprimer le compte?' },
   'settings.deleteAccountMessage': { nl: 'Dit verwijdert je account, punten en inloggegevens permanent. Dit kan niet ongedaan worden gemaakt.', en: 'This permanently deletes your account, points and sign-in details. This cannot be undone.', de: 'Dadurch werden dein Konto, deine Punkte und deine Anmeldedaten dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.', fr: 'Cela supprime définitivement votre compte, vos points et vos identifiants. Cette action est irréversible.' },
   'settings.deleting': { nl: 'Verwijderen...', en: 'Deleting...', de: 'Wird gelöscht...', fr: 'Suppression...' },
+  'settings.debugSection': { nl: 'Debug — analytics', en: 'Debug — analytics', de: 'Debug — Analytics', fr: 'Debug — analytique' },
+  'settings.debugActive': { nl: 'Analytics actief', en: 'Analytics active', de: 'Analytics aktiv', fr: 'Analytics actif' },
+  'settings.debugActiveYes': { nl: 'ja — native Firebase-modules geladen', en: 'yes — native Firebase modules loaded', de: 'ja — native Firebase-Module geladen', fr: 'oui — modules Firebase natifs chargés' },
+  'settings.debugActiveNo': { nl: 'nee — Expo Go of een niet-herbouwde build', en: 'no — Expo Go or a build that was not rebuilt', de: 'nein — Expo Go oder ein nicht neu erstellter Build', fr: 'non — Expo Go ou une build non reconstruite' },
+  'settings.debugTestEvent': { nl: 'Test-event', en: 'Test event', de: 'Test-Event', fr: 'Événement de test' },
+  'settings.debugTestNonFatal': { nl: 'Test non-fatal', en: 'Test non-fatal', de: 'Test non-fatal', fr: 'Test non fatal' },
+  'settings.debugForceCrash': { nl: 'Forceer crash', en: 'Force crash', de: 'Absturz erzwingen', fr: 'Forcer un crash' },
+
+  /* Scorebord */
+  'scoreboard.standing': { nl: 'Stand: {list}', en: 'Standings: {list}', de: 'Stand: {list}', fr: 'Classement : {list}' },
+  'scoreboard.points': { nl: '{name} {n} punten', en: '{name} {n} points', de: '{name} {n} Punkte', fr: '{name} {n} points' },
 
   /* Geluid ingangen (labels/hints per toon) */
   'sound.accept.label': { nl: 'Doorgaan', en: 'Continue', de: 'Weiter', fr: 'Continuer' },
@@ -159,7 +172,23 @@ export const STRINGS = {
   'gamecard.oneLess': { nl: 'Eén woord minder', en: 'One word fewer', de: 'Ein Wort weniger', fr: 'Un mot de moins' },
   'gamecard.oneMore': { nl: 'Eén woord meer', en: 'One word more', de: 'Ein Wort mehr', fr: 'Un mot de plus' },
   'gamecard.turnSeconds': { nl: 'Tijd per beurt', en: 'Seconds per turn', de: 'Sekunden pro Zug', fr: 'Secondes par tour' },
+  'gamecard.category': { nl: 'Categorie', en: 'Category', de: 'Kategorie', fr: 'Catégorie' },
+  'gamecard.categoryHint': {
+    nl: 'Kies een categorie en het spel vult de woorden zelf in. De woordinvoer wordt dan overgeslagen.',
+    en: 'Pick a category and the game fills in the words itself. The word entry step is then skipped.',
+    de: 'Wähle eine Kategorie und das Spiel füllt die Wörter selbst ein. Die Worteingabe wird dann übersprungen.',
+    fr: 'Choisis une catégorie et le jeu remplit les mots lui-même. La saisie des mots est alors ignorée.',
+  },
+  'gamecard.categoryManual': { nl: 'Eigen woorden', en: 'Own words', de: 'Eigene Wörter', fr: 'Mes mots' },
   'gamecard.theRounds': { nl: 'De drie rondes', en: 'The three rounds', de: 'Die drei Runden', fr: 'Les trois manches' },
+
+  /* Woordcategorieën */
+  'categories.animals': { nl: 'Dieren', en: 'Animals', de: 'Tiere', fr: 'Animaux' },
+  'categories.food': { nl: 'Eten & drinken', en: 'Food & drinks', de: 'Essen & Trinken', fr: 'Nourriture & boissons' },
+  'categories.house': { nl: 'Huis & meubels', en: 'Home & furniture', de: 'Haus & Möbel', fr: 'Maison & meubles' },
+  'categories.nature': { nl: 'Natuur', en: 'Nature', de: 'Natur', fr: 'Nature' },
+  'categories.transport': { nl: 'Vervoer', en: 'Transport', de: 'Verkehr', fr: 'Transport' },
+  'categories.clothes': { nl: 'Kleding', en: 'Clothing', de: 'Kleidung', fr: 'Vêtements' },
 
   /* Rondes */
   'rounds.describe.title': { nl: 'Omschrijven', en: 'Describe', de: 'Beschreiben', fr: 'Décrire' },
@@ -275,12 +304,6 @@ export const STRINGS = {
     de: 'Die letzte Runde: Du darfst als Hinweis nur noch ein Wort sagen. Wähle es gut, denn jeder Punkt zählt.',
     fr: 'La dernière manche : tu ne peux dire qu\'un seul mot comme indice. Choisis-le bien, car chaque point compte.',
   },
-  'howto.page6.note': {
-    nl: 'Goed = +1 punt. Pas = geen punt. Na deze ronde wint het team met de meeste punten.',
-    en: 'Good = +1 point. Pass = no point. After this round, the team with the most points wins.',
-    de: 'Richtig = +1 Punkt. Passen = kein Punkt. Nach dieser Runde gewinnt das Team mit den meisten Punkten.',
-    fr: 'Bon = +1 point. Passer = aucun point. Après cette manche, l\'équipe avec le plus de points gagne.',
-  },
 
   /* Setup-wizard */
   'setup.heading': { nl: 'Instellingen', en: 'Settings', de: 'Einstellungen', fr: 'Paramètres' },
@@ -378,6 +401,22 @@ export const STRINGS = {
   'quit.confirm': { nl: 'Spel verlaten', en: 'Leave game', de: 'Spiel verlassen', fr: 'Quitter la partie' },
   'quit.a11y': { nl: 'Spel verlaten', en: 'Leave game', de: 'Spiel verlassen', fr: 'Quitter la partie' },
   'quit.a11yHint': { nl: 'Stopt het huidige spel en gaat terug naar het begin', en: 'Stops the current game and returns to the beginning', de: 'Beendet das aktuelle Spiel und kehrt zum Anfang zurück', fr: 'Arrête la partie en cours et revient au début' },
+
+  /* Account en foutmeldingen */
+  'auth.error.generic': { nl: 'Inloggen is mislukt. Probeer het opnieuw.', en: 'Sign-in failed. Please try again.', de: 'Anmeldung fehlgeschlagen. Versuche es erneut.', fr: 'La connexion a échoué. Réessayez.' },
+  'auth.error.invalidCredentials': { nl: 'E-mailadres of wachtwoord is onjuist.', en: 'Email address or password is incorrect.', de: 'E-Mail-Adresse oder Passwort ist falsch.', fr: 'L\'adresse e-mail ou le mot de passe est incorrect.' },
+  'auth.error.emailNotConfirmed': { nl: 'Bevestig eerst je e-mailadres.', en: 'Confirm your email address first.', de: 'Bestätige zuerst deine E-Mail-Adresse.', fr: 'Confirmez d\'abord votre adresse e-mail.' },
+  'auth.error.alreadyRegistered': { nl: 'Dit e-mailadres is al geregistreerd.', en: 'This email address is already registered.', de: 'Diese E-Mail-Adresse ist bereits registriert.', fr: 'Cette adresse e-mail est déjà enregistrée.' },
+  'auth.error.nameTaken': { nl: 'Deze naam is al in gebruik.', en: 'This name is already taken.', de: 'Dieser Name ist bereits vergeben.', fr: 'Ce nom est déjà pris.' },
+  'auth.error.passwordTooShort': { nl: 'Wachtwoord moet minimaal 6 tekens hebben.', en: 'Password must be at least 6 characters.', de: 'Das Passwort muss mindestens 6 Zeichen haben.', fr: 'Le mot de passe doit contenir au moins 6 caractères.' },
+  'auth.error.rateLimit': { nl: 'Te veel pogingen. Probeer het later opnieuw.', en: 'Too many attempts. Try again later.', de: 'Zu viele Versuche. Versuche es später erneut.', fr: 'Trop de tentatives. Réessayez plus tard.' },
+  'auth.error.nameTooLong': { nl: 'Kies een naam van maximaal {n} tekens.', en: 'Choose a name of at most {n} characters.', de: 'Wähle einen Namen mit höchstens {n} Zeichen.', fr: 'Choisissez un nom de {n} caractères maximum.' },
+  'auth.error.nameRequired': { nl: 'Vul een naam in.', en: 'Enter a name.', de: 'Gib einen Namen ein.', fr: 'Saisissez un nom.' },
+  'auth.error.signInToRename': { nl: 'Log eerst in om je naam te wijzigen.', en: 'Sign in first to change your name.', de: 'Melde dich zuerst an, um deinen Namen zu ändern.', fr: 'Connectez-vous d\'abord pour changer votre nom.' },
+  'auth.error.nameConfirmFailed': { nl: 'Kon je naam niet bevestigen. Probeer het opnieuw.', en: 'Could not confirm your name. Please try again.', de: 'Dein Name konnte nicht bestätigt werden. Versuche es erneut.', fr: 'Impossible de confirmer votre nom. Réessayez.' },
+  'auth.error.invalidFriend': { nl: 'Je kunt jezelf niet als vriend toevoegen.', en: 'You cannot add yourself as a friend.', de: 'Du kannst dich nicht selbst als Freund hinzufügen.', fr: 'Vous ne pouvez pas vous ajouter comme ami.' },
+  'auth.error.friendNotFound': { nl: 'Dit account bestaat niet meer.', en: 'This account no longer exists.', de: 'Dieses Konto existiert nicht mehr.', fr: 'Ce compte n\'existe plus.' },
+  'auth.error.signInToAddFriend': { nl: 'Log eerst in om vrienden toe te voegen.', en: 'Sign in first to add friends.', de: 'Melde dich zuerst an, um Freunde hinzuzufügen.', fr: 'Connectez-vous d\'abord pour ajouter des amis.' },
 
   /* Talenpaneel */
   'languages.title': { nl: 'Talen', en: 'Languages', de: 'Sprachen', fr: 'Langues' },

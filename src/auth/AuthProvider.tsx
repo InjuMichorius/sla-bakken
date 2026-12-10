@@ -19,6 +19,8 @@ import {
   type PlayerGameStats,
   type Profile,
 } from '@/lib/auth';
+import { useI18n } from '@/i18n/LanguageProvider';
+import type { TranslationKey } from '@/i18n/translations';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 
 export type AppleSignInOutcome = {
@@ -56,47 +58,50 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function errorMessage(error: unknown): string {
+type Translator = (key: TranslationKey, params?: Record<string, string | number>) => string;
+
+function errorMessage(error: unknown, t: Translator): string {
   if (error instanceof Error && error.message) return error.message;
-  return 'Inloggen is mislukt. Probeer het opnieuw.';
+  return t('auth.error.generic');
 }
 
-function emailErrorMessage(error: unknown): string {
+function emailErrorMessage(error: unknown, t: Translator): string {
   const message = error instanceof Error ? error.message : '';
 
-  if (/invalid login credentials/i.test(message)) return 'E-mailadres of wachtwoord is onjuist.';
-  if (/email not confirmed/i.test(message)) return 'Bevestig eerst je e-mailadres.';
-  if (/already registered/i.test(message)) return 'Dit e-mailadres is al geregistreerd.';
-  if (/name_taken|naam is al in gebruik/i.test(message)) return 'Deze naam is al in gebruik.';
+  if (/invalid login credentials/i.test(message)) return t('auth.error.invalidCredentials');
+  if (/email not confirmed/i.test(message)) return t('auth.error.emailNotConfirmed');
+  if (/already registered/i.test(message)) return t('auth.error.alreadyRegistered');
+  if (/name_taken|naam is al in gebruik/i.test(message)) return t('auth.error.nameTaken');
   if (/password should be at least|password.*characters/i.test(message)) {
-    return 'Wachtwoord moet minimaal 6 tekens hebben.';
+    return t('auth.error.passwordTooShort');
   }
-  if (/rate limit|too many/i.test(message)) return 'Te veel pogingen. Probeer het later opnieuw.';
+  if (/rate limit|too many/i.test(message)) return t('auth.error.rateLimit');
 
-  return errorMessage(error);
+  return errorMessage(error, t);
 }
 
-function nameErrorMessage(error: unknown): string {
+function nameErrorMessage(error: unknown, t: Translator): string {
   const message = error instanceof Error ? error.message : '';
 
-  if (/name_taken/i.test(message)) return 'Deze naam is al in gebruik.';
-  if (/name_too_long/i.test(message)) return `Kies een naam van maximaal ${MAX_PROFILE_NAME_LENGTH} tekens.`;
-  if (/name_required/i.test(message)) return 'Vul een naam in.';
-  if (/not_authenticated/i.test(message)) return 'Log eerst in om je naam te wijzigen.';
-  if (/name_confirm_failed/i.test(message)) return 'Kon je naam niet bevestigen. Probeer het opnieuw.';
+  if (/name_taken/i.test(message)) return t('auth.error.nameTaken');
+  if (/name_too_long/i.test(message)) return t('auth.error.nameTooLong', { n: MAX_PROFILE_NAME_LENGTH });
+  if (/name_required/i.test(message)) return t('auth.error.nameRequired');
+  if (/not_authenticated/i.test(message)) return t('auth.error.signInToRename');
+  if (/name_confirm_failed/i.test(message)) return t('auth.error.nameConfirmFailed');
 
-  return emailErrorMessage(error);
+  return emailErrorMessage(error, t);
 }
 
-function friendErrorMessage(error: unknown): string {
+function friendErrorMessage(error: unknown, t: Translator): string {
   const message = error instanceof Error ? error.message : '';
-  if (/invalid_friend/i.test(message)) return 'Je kunt jezelf niet als vriend toevoegen.';
-  if (/friend_not_found/i.test(message)) return 'Dit account bestaat niet meer.';
-  if (/not_authenticated/i.test(message)) return 'Log eerst in om vrienden toe te voegen.';
-  return errorMessage(error);
+  if (/invalid_friend/i.test(message)) return t('auth.error.invalidFriend');
+  if (/friend_not_found/i.test(message)) return t('auth.error.friendNotFound');
+  if (/not_authenticated/i.test(message)) return t('auth.error.signInToAddFriend');
+  return errorMessage(error, t);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const isConfigured = isSupabaseConfigured();
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -114,18 +119,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loadedProfile = await getProfile(userId);
         setProfile(loadedProfile);
       } catch (profileError) {
-        setError(errorMessage(profileError));
+        setError(errorMessage(profileError, t));
       }
 
       try {
         setFriends(await listFriendsFromSupabase());
       } catch (friendsError) {
-        setError(friendErrorMessage(friendsError));
+        setError(friendErrorMessage(friendsError, t));
       }
 
       return loadedProfile;
     },
-    [isConfigured],
+    [isConfigured, t],
   );
 
   useEffect(() => {
@@ -146,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((sessionError: unknown) => {
         if (!active) return;
-        setError(errorMessage(sessionError));
+        setError(errorMessage(sessionError, t));
         setIsLoading(false);
       });
 
@@ -169,7 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       subscription.unsubscribe();
     };
-  }, [isConfigured, loadProfile]);
+  }, [isConfigured, loadProfile, t]);
 
   const signIn = useCallback(async (): Promise<AppleSignInOutcome> => {
     setError(null);
@@ -196,10 +201,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         needsName,
       };
     } catch (signInError) {
-      setError(errorMessage(signInError));
+      setError(errorMessage(signInError, t));
       return { ok: false, canceled: false, suggestedName: null, currentName: null, needsName: false };
     }
-  }, [loadProfile]);
+  }, [loadProfile, t]);
 
   const updateName = useCallback(
     async (name: string): Promise<boolean> => {
@@ -210,11 +215,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user.id) await loadProfile(session.user.id);
         return true;
       } catch (nameError) {
-        setError(nameErrorMessage(nameError));
+        setError(nameErrorMessage(nameError, t));
         return false;
       }
     },
-    [loadProfile, session],
+    [loadProfile, session, t],
   );
 
   const signInWithEmail = useCallback(
@@ -226,11 +231,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (userId) await loadProfile(userId);
         return true;
       } catch (signInError) {
-        setError(emailErrorMessage(signInError));
+        setError(emailErrorMessage(signInError, t));
         return false;
       }
     },
-    [loadProfile],
+    [loadProfile, t],
   );
 
   const signUpWithEmail = useCallback(
@@ -246,11 +251,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (result.userId && !result.needsConfirmation) await loadProfile(result.userId);
         return { ok: true, needsConfirmation: result.needsConfirmation };
       } catch (signUpError) {
-        setError(emailErrorMessage(signUpError));
+        setError(emailErrorMessage(signUpError, t));
         return { ok: false, needsConfirmation: false };
       }
     },
-    [loadProfile],
+    [loadProfile, t],
   );
 
   const signOut = useCallback(async () => {
@@ -259,13 +264,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await signOutFromSupabase();
     } catch (signOutError) {
-      setError(errorMessage(signOutError));
+      setError(errorMessage(signOutError, t));
     } finally {
       setSession(null);
       setProfile(null);
       setFriends([]);
     }
-  }, []);
+  }, [t]);
 
   const deleteAccount = useCallback(async (): Promise<boolean> => {
     setError(null);
@@ -277,10 +282,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setFriends([]);
       return true;
     } catch (deleteError) {
-      setError(errorMessage(deleteError));
+      setError(errorMessage(deleteError, t));
       return false;
     }
-  }, []);
+  }, [t]);
 
   const refreshProfile = useCallback(async () => {
     if (session?.user.id) {
@@ -304,16 +309,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           setFriends(await listFriendsFromSupabase());
         } catch (friendsError) {
-          setError(friendErrorMessage(friendsError));
+          setError(friendErrorMessage(friendsError, t));
         }
 
         return stats;
       } catch (recordError) {
-        setError(errorMessage(recordError));
+        setError(errorMessage(recordError, t));
         return [];
       }
     },
-    [session?.user.id],
+    [session?.user.id, t],
   );
 
   const addFriend = useCallback(async (userId: string): Promise<Friend | null> => {
@@ -328,10 +333,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       return friend;
     } catch (friendError) {
-      setError(friendErrorMessage(friendError));
+      setError(friendErrorMessage(friendError, t));
       return null;
     }
-  }, []);
+  }, [t]);
 
   const removeFriend = useCallback(async (userId: string): Promise<boolean> => {
     setError(null);
@@ -343,10 +348,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return removed;
     } catch (friendError) {
-      setError(friendErrorMessage(friendError));
+      setError(friendErrorMessage(friendError, t));
       return false;
     }
-  }, []);
+  }, [t]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

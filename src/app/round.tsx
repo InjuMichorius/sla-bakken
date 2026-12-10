@@ -12,9 +12,9 @@ import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
 
 const ROUND_IMAGES = {
-  'message-circle': require('../../assets/images/verboden-woord.jpeg'),
-  hand: require('../../assets/images/uitbeelden.jpeg'),
-  zap: require('../../assets/images/1woord.jpeg'),
+  'message-circle': require('../../assets/images/describe.png'),
+  hand: require('../../assets/images/act-out.png'),
+  zap: require('../../assets/images/one-word.png'),
 };
 
 export default function RoundIntroScreen() {
@@ -42,7 +42,7 @@ export default function RoundIntroScreen() {
     >
       <View style={styles.top}>
         <View style={styles.hero}>
-          <Image source={ROUND_IMAGES[meta.icon]} style={styles.heroImage} resizeMode="cover" />
+          <Image source={ROUND_IMAGES[meta.icon]} style={styles.heroImage} resizeMode="contain" />
           <Text style={styles.title}>{t(meta.title)}</Text>
           <Badge tone="muted" style={styles.potBadge}>
             {t('round.wordsInPot', { n: totalWords })}
@@ -77,13 +77,10 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.md },
   potBadge: { alignSelf: 'center' },
   heroImage: {
-    width: '100%',
-    height: 150,
-    borderRadius: radius.md,
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 197, 61, 0.35)',
-    marginBottom: spacing.sm,
+    width: '28%',
+    aspectRatio: 1,
+    alignSelf: 'center',
+    marginBottom: spacing.xs,
   },
   title: { fontFamily: fonts.display, color: colors.text, fontSize: 34, fontWeight: '400', letterSpacing: -0.8 },
   rules: {

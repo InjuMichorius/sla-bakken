@@ -1,3 +1,4 @@
+import type { WordCategoryId } from './categories';
 import { DEFAULT_TURN_SECONDS, DEFAULT_WORDS_PER_PLAYER } from './constants';
 
 export type Player = {
@@ -69,6 +70,8 @@ export type GameState = {
   /** Configured in step 3 of the setup wizard. */
   wordsPerPlayer: number;
   turnSeconds: number;
+  /** Als dit gezet is, vult het spel de woorden uit deze categorie en wordt de woordinvoer overgeslagen. */
+  wordCategory: WordCategoryId | null;
   timerRemaining: number;
   /** Deadline-based so backgrounding the app cannot freeze or skip the clock. */
   timerStartedAt: number | null;
@@ -104,6 +107,7 @@ export const initialGameState: GameState = {
   turnsThisRound: 0,
   wordsPerPlayer: DEFAULT_WORDS_PER_PLAYER,
   turnSeconds: DEFAULT_TURN_SECONDS,
+  wordCategory: null,
   timerRemaining: DEFAULT_TURN_SECONDS,
   timerStartedAt: null,
   wordOpenedAt: null,

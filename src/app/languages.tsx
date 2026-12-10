@@ -6,16 +6,10 @@ import { AccountButton } from '@/components/AccountButton';
 import { BackFooter } from '@/components/BackFooter';
 import { Screen } from '@/components/Screen';
 import { useI18n } from '@/i18n/LanguageProvider';
+import { LANGUAGE_OPTIONS } from '@/i18n/languages';
 import type { Language } from '@/i18n/translations';
 import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
-
-const LANGUAGES: { code: Language; titleKey: 'languages.nl' | 'languages.en' | 'languages.de' | 'languages.fr'; hintKey: 'languages.nlHint' | 'languages.enHint' | 'languages.deHint' | 'languages.frHint' }[] = [
-  { code: 'nl', titleKey: 'languages.nl', hintKey: 'languages.nlHint' },
-  { code: 'en', titleKey: 'languages.en', hintKey: 'languages.enHint' },
-  { code: 'de', titleKey: 'languages.de', hintKey: 'languages.deHint' },
-  { code: 'fr', titleKey: 'languages.fr', hintKey: 'languages.frHint' },
-];
 
 export default function LanguagesScreen() {
   const { language, setLanguage, t } = useI18n();
@@ -40,7 +34,7 @@ export default function LanguagesScreen() {
       contentStyle={styles.content}
     >
       <View style={styles.card}>
-        {LANGUAGES.map((option, index) => {
+        {LANGUAGE_OPTIONS.map((option, index) => {
           const active = language === option.code;
           return (
             <Pressable

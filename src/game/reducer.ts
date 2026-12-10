@@ -1,12 +1,16 @@
+import type { Language } from '@/i18n/translations';
+import type { WordCategoryId } from './categories';
+import { categoryWords, isWordCategoryId } from './categories';
 import { nextFreeTeamColor, teamColor, isTeamColor } from './colors';
 import { MAX_WORDS_PER_PLAYER, MIN_PLAYERS_PER_TEAM, MIN_TEAMS, MIN_WORDS_PER_PLAYER, ROUNDS } from './constants';
 import { isNameTaken, nextAvailablePlayerName, nextFreePlayerName, normalizePlayerName, normalizeTeamName } from './names';
-import type { AcceptedGuess, GameState, Point, Team } from './types';
+import type { AcceptedGuess, GameState, Point, Team, WordEntry } from './types';
 import { initialGameState } from './types';
 
 export type GameAction =
   | { type: 'SET_TURN_SECONDS'; seconds: number }
   | { type: 'SET_WORDS_PER_PLAYER'; count: number }
+  | { type: 'SET_WORD_CATEGORY'; category: WordCategoryId | null }
   | { type: 'ENSURE_DEFAULT_TEAMS' }
   | { type: 'ASSIGN_ACCOUNT_PLAYER'; userId: string; name: string }
   | { type: 'ADD_TEAM'; name: string }
@@ -17,6 +21,7 @@ export type GameAction =
   | { type: 'RENAME_PLAYER'; teamId: string; playerId: string; name: string }
   | { type: 'REMOVE_PLAYER'; teamId: string; playerId: string }
   | { type: 'START_WORD_ENTRY' }
+  | { type: 'START_CATEGORY_GAME'; category: WordCategoryId; language: Language }
   | { type: 'SET_PLAYER_WORDS'; teamId: string; playerId: string; words: string[] }
   | { type: 'START_GAME'; startTeamIndex?: number }
   | { type: 'START_ROUND'; round: number }
@@ -29,7 +34,7 @@ export type GameAction =
   | { type: 'CONTINUE_TURN' }
   | { type: 'END_ROUND' }
   | { type: 'NEXT_ROUND' }
-  | { type: 'NEW_GAME' }
+  | { type: 'NEW_GAME'; language?: Language }
   | { type: 'RESET' };
 
 let idCounter = 0;
@@ -72,6 +77,28 @@ export function allWords(state: GameState): string[] {
       seen.add(key);
       return true;
     });
+}
+
+/**
+ * Vult elke spelersplek met woorden uit de gekozen categorie. De woorden worden
+ * geschud en rondgedeeld; is de lijst korter dan nodig, dan hergebruikt de pot
+ * ze (allWords dedupliceert de pot toch).
+ */
+function buildCategoryEntries(state: GameState, category: WordCategoryId, language: Language): WordEntry[] {
+  const pool = shuffle(categoryWords(category, language));
+  if (pool.length === 0) return [];
+  const entries: WordEntry[] = [];
+  let cursor = 0;
+  for (const team of state.teams) {
+    for (const player of team.players) {
+      for (let i = 0; i < state.wordsPerPlayer; i += 1) {
+        const word = pool[cursor % pool.length];
+        cursor += 1;
+        entries.push({ playerId: player.id, playerName: player.name, teamId: team.id, teamName: team.name, word });
+      }
+    }
+  }
+  return entries;
 }
 
 function streakStats(
@@ -160,6 +187,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_WORDS_PER_PLAYER': {
       const count = Math.max(MIN_WORDS_PER_PLAYER, Math.min(MAX_WORDS_PER_PLAYER, Math.round(action.count)));
       return { ...state, wordsPerPlayer: count };
+    }
+
+    case 'SET_WORD_CATEGORY': {
+      if (action.category !== null && !isWordCategoryId(action.category)) return state;
+      return { ...state, wordCategory: action.category };
     }
 
     case 'ENSURE_DEFAULT_TEAMS': {
@@ -309,6 +341,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         maxGuessStreak: 0,
         guessStreak: 0,
       };
+    }
+
+    case 'START_CATEGORY_GAME': {
+      if (!isSetupValid(state)) return state;
+      if (categoryWords(action.category, action.language).length === 0) return state;
+      // Zelfde reset als de handmatige woordinvoer, maar de woorden komen nu
+      // uit de categorie. Daarna starten we meteen door naar ronde 1.
+      const prepared = gameReducer(state, { type: 'START_WORD_ENTRY' });
+      const wordEntries = buildCategoryEntries(prepared, action.category, action.language);
+      if (wordEntries.length === 0) return state;
+      return gameReducer(
+        { ...prepared, wordCategory: action.category, wordEntries },
+        { type: 'START_GAME' },
+      );
     }
 
     case 'SET_PLAYER_WORDS': {
@@ -543,17 +589,27 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'NEW_GAME': {
       // Teams (en dus namen/kleuren) blijven staan; meteen opnieuw woorden
       // invullen, beginnend bij het eerste team.
-      return {
+      const base: GameState = {
         ...initialGameState,
         gameId: newGameId(),
         teams: state.teams,
         turnSeconds: state.turnSeconds,
         timerRemaining: state.turnSeconds,
         wordsPerPlayer: state.wordsPerPlayer,
+        wordCategory: state.wordCategory,
         phase: 'wordEntry',
         currentTeamIndex: firstTeamWithPlayers(state),
         currentPlayerIndex: 0,
       };
+      // Met een categorie vullen we de woorden opnieuw zelf en slaan we de
+      // woordinvoer over, net als bij de eerste start.
+      if (state.wordCategory && action.language) {
+        const wordEntries = buildCategoryEntries(base, state.wordCategory, action.language);
+        if (wordEntries.length > 0) {
+          return gameReducer({ ...base, wordEntries }, { type: 'START_GAME' });
+        }
+      }
+      return base;
     }
 
     case 'RESET': {
@@ -565,6 +621,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         turnSeconds: state.turnSeconds,
         timerRemaining: state.turnSeconds,
         wordsPerPlayer: state.wordsPerPlayer,
+        wordCategory: state.wordCategory,
       };
     }
 

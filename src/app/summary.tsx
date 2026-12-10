@@ -107,7 +107,7 @@ export default function SummaryScreen() {
 
   const playAgain = () => {
     haptics.medium();
-    newGame();
+    newGame(language);
   };
 
   return (

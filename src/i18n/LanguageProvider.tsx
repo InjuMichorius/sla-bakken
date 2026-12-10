@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { detectLanguage, isLanguage } from './languages';
 import { Language, STRINGS, TranslationKey } from './translations';
 
 const STORAGE_KEY = '@sla-bakken/language';
@@ -33,12 +34,14 @@ export function translateDefaultPlayerName(name: string, language: Language): st
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('nl');
+  const [language, setLanguageState] = useState<Language>(detectLanguage);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then((stored) => {
-      if (stored === 'nl' || stored === 'en' || stored === 'de' || stored === 'fr') setLanguageState(stored);
-    });
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((stored) => {
+        if (isLanguage(stored)) setLanguageState(stored);
+      })
+      .catch(() => {});
   }, []);
 
   const setLanguage = useCallback((next: Language) => {

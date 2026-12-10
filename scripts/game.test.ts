@@ -5,6 +5,7 @@ import { WORD_BANK } from '../src/game/wordBank.ts';
 import { EN_WORD_BANK } from '../src/game/wordBank.en.ts';
 import { DE_WORD_BANK } from '../src/game/wordBank.de.ts';
 import { FR_WORD_BANK } from '../src/game/wordBank.fr.ts';
+import { categoryWords, WORD_CATEGORY_IDS } from '../src/game/categories.ts';
 import type { GameState } from '../src/game/types.ts';
 import { initialGameState } from '../src/game/types.ts';
 import { hasConfirmedProfileName, isProfileNameFormatValid, isReservedProfileName, MAX_PROFILE_NAME_LENGTH } from '../src/lib/profileName.ts';
@@ -584,6 +585,43 @@ check('rollen gebruikt de woordenbank van de gekozen taal', () => {
     const word = pickRandomWord([], lang as 'nl' | 'en' | 'de' | 'fr');
     assert.ok(bank.includes(word), `"${word}" staat niet in de ${lang}-bank`);
   }
+});
+
+console.log('\ncategories');
+check('elke categorie heeft schone woorden in elke taal', () => {
+  for (const id of WORD_CATEGORY_IDS) {
+    for (const lang of ['nl', 'en', 'de', 'fr'] as const) {
+      const words = categoryWords(id, lang);
+      assert.ok(words.length >= 20, `${id}/${lang} heeft te weinig woorden (${words.length})`);
+      assert.equal(new Set(words).size, words.length, `${id}/${lang} bevat dubbele woorden`);
+      for (const word of words) {
+        assert.equal(word, word.trim().toLowerCase(), `"${word}" in ${id}/${lang} moet schoon en in kleine letters zijn`);
+      }
+    }
+  }
+});
+check('starten met een categorie slaat de woordinvoer over', () => {
+  const setup = seededSetup();
+  const next = gameReducer(setup, { type: 'START_CATEGORY_GAME', language: 'nl', category: 'animals' });
+  assert.equal(next.phase, 'roundIntro');
+  assert.equal(next.currentRound, 1);
+  const expected = next.teams.reduce((sum, team) => sum + team.players.length * next.wordsPerPlayer, 0);
+  assert.equal(next.wordEntries.length, expected, 'elke spelersplek krijgt woorden');
+  assert.ok(allWords(next).length > 0, 'de pot heeft woorden');
+  const round = gameReducer(next, { type: 'START_ROUND', round: 1 });
+  assert.equal(round.phase, 'handoff');
+  assert.ok(round.pot.length > 0, 'de pot is gevuld bij de ronde-start');
+});
+check('nieuw spel met een categorie vult de woorden opnieuw', () => {
+  let s = gameReducer(seededSetup(), { type: 'START_CATEGORY_GAME', language: 'fr', category: 'food' });
+  s = gameReducer(s, { type: 'NEW_GAME', language: 'fr' });
+  assert.equal(s.phase, 'roundIntro');
+  assert.ok(s.wordEntries.length > 0);
+});
+check('zonder categorie blijft nieuw spel bij handmatige invoer', () => {
+  const s = gameReducer(seededSetup(), { type: 'NEW_GAME' });
+  assert.equal(s.phase, 'wordEntry');
+  assert.equal(s.wordEntries.length, 0);
 });
 
 console.log('\nstandings');

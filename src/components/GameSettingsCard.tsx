@@ -1,5 +1,7 @@
+import type { ComponentType } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Minus, Plus } from 'lucide-react-native';
+import { Car, House, Minus, PawPrint, Plus, Shirt, SquarePen, TreePine, Utensils } from 'lucide-react-native';
+import { WORD_CATEGORY_IDS, type WordCategoryId } from '@/game/categories';
 import {
   MAX_WORDS_PER_PLAYER,
   MIN_WORDS_PER_PLAYER,
@@ -10,17 +12,30 @@ import { useI18n } from '@/i18n/LanguageProvider';
 import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
 
-/** Instellingenkaart: woorden per speler, tijd per beurt en de drie rondes. */
+const CATEGORY_ICONS: Record<WordCategoryId, ComponentType<{ size?: number; color?: string }>> = {
+  animals: PawPrint,
+  food: Utensils,
+  house: House,
+  nature: TreePine,
+  transport: Car,
+  clothes: Shirt,
+};
+
+/** Instellingenkaart: woorden per speler, categorie, tijd per beurt en de drie rondes. */
 export function GameSettingsCard({
   wordsPerPlayer,
   turnSeconds,
+  wordCategory,
   onWords,
   onSeconds,
+  onCategory,
 }: {
   wordsPerPlayer: number;
   turnSeconds: number;
+  wordCategory: WordCategoryId | null;
   onWords: (count: number) => void;
   onSeconds: (seconds: number) => void;
+  onCategory: (category: WordCategoryId | null) => void;
 }) {
   const { t } = useI18n();
   const bumpWords = (delta: number) => {
@@ -85,6 +100,50 @@ export function GameSettingsCard({
       <View style={styles.divider} />
 
       <View style={styles.settingBlock}>
+        <Text style={styles.settingLabel}>{t('gamecard.category')}</Text>
+        <Text style={styles.settingHint}>{t('gamecard.categoryHint')}</Text>
+        <View style={styles.categoryRow}>
+          <Pressable
+            onPress={() => {
+              haptics.light();
+              onCategory(null);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: wordCategory === null }}
+            style={({ pressed }) => [styles.categoryChip, wordCategory === null && styles.categoryChipActive, pressed && styles.pressed]}
+          >
+            <SquarePen size={16} color={wordCategory === null ? '#241A00' : colors.text} />
+            <Text style={[styles.categoryChipText, wordCategory === null && styles.categoryChipTextActive]}>
+              {t('gamecard.categoryManual')}
+            </Text>
+          </Pressable>
+          {WORD_CATEGORY_IDS.map((id) => {
+            const Icon = CATEGORY_ICONS[id];
+            const active = wordCategory === id;
+            return (
+              <Pressable
+                key={id}
+                onPress={() => {
+                  haptics.light();
+                  onCategory(id);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={({ pressed }) => [styles.categoryChip, active && styles.categoryChipActive, pressed && styles.pressed]}
+              >
+                <Icon size={16} color={active ? '#241A00' : colors.text} />
+                <Text style={[styles.categoryChipText, active && styles.categoryChipTextActive]}>
+                  {t(`categories.${id}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.divider} />
+
+      <View style={styles.settingBlock}>
         <Text style={styles.settingLabel}>{t('gamecard.theRounds')}</Text>
         <View style={styles.rounds}>
           {ROUNDS.map((round) => (
@@ -113,6 +172,26 @@ const styles = StyleSheet.create({
   settingBlock: { gap: spacing.sm },
   settingText: { flex: 1, gap: 2 },
   settingLabel: { fontFamily: fonts.body, color: colors.text, fontSize: 17, fontWeight: '800' },
+  settingHint: { fontFamily: fonts.body, color: colors.muted, fontSize: 13, lineHeight: 18 },
+  categoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  categoryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
+    ...Platform.select({
+      web: { cursor: 'pointer' as const },
+      default: {},
+    }),
+  },
+  categoryChipActive: { borderColor: colors.accent, backgroundColor: colors.accent },
+  categoryChipText: { fontFamily: fonts.body, color: colors.text, fontSize: 14, fontWeight: '800' },
+  categoryChipTextActive: { color: '#241A00' },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',

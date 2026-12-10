@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { router } from 'expo-router';
-import { Check, CircleArrowLeft, CircleArrowRight, Maximize2, X } from 'lucide-react-native';
+import { Check, CircleArrowLeft, CircleArrowRight, House, Maximize2, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountButton } from '@/components/AccountButton';
 import { AppButton } from '@/components/AppButton';
@@ -18,12 +18,13 @@ type HowToPage = {
   body: TranslationKey;
   image: ImageSourcePropType;
   aspectRatio: number;
+  bare?: boolean;
   rules?: TranslationKey[];
   note?: TranslationKey;
 };
 
 const SCREENSHOT_RATIO = 1179 / 2556;
-const ROUND_IMAGE_RATIO = 1264 / 848;
+const SQUARE_IMAGE_RATIO = 1;
 
 const PAGES: HowToPage[] = [
   {
@@ -51,26 +52,28 @@ const PAGES: HowToPage[] = [
     title: 'howto.page4.title',
     subtitle: 'howto.page4.subtitle',
     body: 'howto.page4.body',
-    image: require('../../assets/images/verboden-woord.jpeg'),
-    aspectRatio: ROUND_IMAGE_RATIO,
+    image: require('../../assets/images/describe.png'),
+    aspectRatio: SQUARE_IMAGE_RATIO,
+    bare: true,
     rules: ['rounds.describe.rule2', 'rounds.describe.rule3', 'rounds.describe.rule4'],
   },
   {
     title: 'howto.page5.title',
     subtitle: 'howto.page5.subtitle',
     body: 'howto.page5.body',
-    image: require('../../assets/images/uitbeelden.jpeg'),
-    aspectRatio: ROUND_IMAGE_RATIO,
+    image: require('../../assets/images/act-out.png'),
+    aspectRatio: SQUARE_IMAGE_RATIO,
+    bare: true,
     rules: ['rounds.act.rule2', 'rounds.act.rule3'],
   },
   {
     title: 'howto.page6.title',
     subtitle: 'howto.page6.subtitle',
     body: 'howto.page6.body',
-    image: require('../../assets/images/1woord.jpeg'),
-    aspectRatio: ROUND_IMAGE_RATIO,
+    image: require('../../assets/images/one-word.png'),
+    aspectRatio: SQUARE_IMAGE_RATIO,
+    bare: true,
     rules: ['rounds.oneword.rule2', 'rounds.oneword.rule3'],
-    note: 'howto.page6.note',
   },
 ];
 
@@ -136,13 +139,19 @@ export default function HowToPlayScreen() {
       footer={
         <View style={styles.footerRow}>
           <AppButton
-            label={isFirst ? t('common.back') : t('howto.previous')}
+            label={isFirst ? t('common.home') : t('howto.previous')}
             variant="ghost"
             size="lg"
             onPress={goBack}
             fullWidth={false}
             sound="decline"
-            icon={<CircleArrowLeft size={18} color={colors.muted} />}
+            icon={
+              isFirst ? (
+                <House size={18} color={colors.muted} />
+              ) : (
+                <CircleArrowLeft size={18} color={colors.muted} />
+              )
+            }
           />
           <View style={styles.footerGrow}>
             <AppButton
@@ -160,29 +169,30 @@ export default function HowToPlayScreen() {
         <Text style={styles.pageTitle}>{t(page.title)}</Text>
         <Text style={styles.body}>{t(page.body)}</Text>
       </View>
-
       <View style={styles.imageSection}>
-        <View style={styles.imageWrap}>
+        <View style={[styles.imageWrap, page.bare && styles.bareImageWrap]}>
           <Image
             source={page.image}
-            style={[styles.pageImage, { aspectRatio: page.aspectRatio }]}
+            style={[styles.pageImage, page.bare && styles.bareImage, { aspectRatio: page.aspectRatio }]}
             resizeMode="contain"
             accessible
             accessibilityRole="image"
             accessibilityLabel={t(page.title)}
           />
-          <Pressable
-            style={styles.zoomButton}
-            onPress={() => {
-              haptics.light();
-              setZoomed(true);
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('howto.zoom')}
-          >
-            <Maximize2 size={18} color={colors.text} strokeWidth={2.4} />
-          </Pressable>
+          {page.bare ? null : (
+            <Pressable
+              style={styles.zoomButton}
+              onPress={() => {
+                haptics.light();
+                setZoomed(true);
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t('howto.zoom')}
+            >
+              <Maximize2 size={18} color={colors.text} strokeWidth={2.4} />
+            </Pressable>
+          )}
         </View>
       </View>
 
@@ -262,6 +272,7 @@ const styles = StyleSheet.create({
   pageHeader: { gap: spacing.sm },
   imageSection: { alignItems: 'center', marginTop: spacing.sm },
   imageWrap: { width: '100%', alignSelf: 'stretch', position: 'relative' },
+  bareImageWrap: { width: '100%', alignSelf: 'center' },
   pageImage: {
     width: '100%',
     alignSelf: 'center',
@@ -269,7 +280,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    maxHeight: 320,
+    maxHeight: 400,
+  },
+  bareImage: {
+    borderRadius: 0,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    maxHeight: 180,
   },
   zoomButton: {
     position: 'absolute',

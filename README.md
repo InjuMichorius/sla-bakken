@@ -123,6 +123,8 @@ Per speler:
 
 Als iedereen klaar is, begint ronde 1.
 
+**Categorie-modus.** Kies je in stap 3 een categorie (Dieren, Eten & drinken, Huis & meubels, Natuur, Vervoer of Kleding), dan wordt de woordinvoer overgeslagen: het spel vult de pot zelf met woorden uit die categorie (`src/game/categories.ts`, per taal gebundeld) en start direct bij ronde 1. Kies "Eigen woorden" om zelf in te voeren. De keuze wordt onthouden en hergebruikt bij "Nieuw spel".
+
 ### 3. De drie rondes
 
 Elke ronde gebruikt **allemaal** de ingevoerde woorden: de pot wordt bij het starten van elke ronde volledig opnieuw geschudd. Elk woord komt dus per ronde precies één keer aan bod.
@@ -265,10 +267,11 @@ src/
 ├── game/                   # pure, framework-vrije spel-logica
 │   ├── constants.ts        # tunable waarden + de definitie van de 3 rondes
 │   ├── types.ts            # GameState, Phase, initialGameState
-│   ├── reducer.ts          # gameReducer: 23 actions, rotatie, pot, scores
+│   ├── reducer.ts          # gameReducer: 25 actions, rotatie, pot, scores
 │   ├── useGame.ts          # useReducer + memo's + context value
 │   ├── GameProvider.tsx    # context provider
 │   ├── wordBank.ts         # 327 Nederlandse woorden
+│   ├── categories.ts       # thematische woordenlijsten per taal (categorie-modus)
 │   ├── randomWord.ts       # pickRandomWord(used)
 │   └── colors.ts           # teamColor(index), 8 kleuren
 ├── lib/haptics.ts          # haptische feedback, fail-safe, aan/uit via de instellingen
@@ -362,7 +365,7 @@ const remaining = Math.max(
 | --- | --- |
 | Een 4e ronde toevoegen | `ROUNDS` in `src/game/constants.ts` **én** de hardcoded `3` in `END_ROUND` (`reducer.ts:283`) |
 | Meer teams in de UI | De wizard in `src/app/setup.tsx` (`TOTAL_STEPS`, `currentTeam`) — reducer en `ADD_TEAM` ondersteunen het al |
-| Eigen woordencategorieën | `WORD_BANK` is een platte `string[]`; voeg structuur toe of splits het bestand per thema |
+| Een woordcategorie toevoegen | Voeg een id toe aan `WordCategoryId` + `WORD_CATEGORY_IDS` en een lijst per taal in `CATEGORY_WORDS` (`src/game/categories.ts`); voeg een label toe in `translations.ts` en eventueel een icoon in `GameSettingsCard.tsx` |
 | Eigen geluidseffecten | Vervang de bestanden in `assets/sounds/` (of de `require`s in `src/audio/sounds.ts`); de plug-in staat al in `app.json` |
 | Een geluidseffect toevoegen | Voeg een sleutel toe in `src/audio/sounds.ts` en roep `play('jouwSleutel')` aan (of geef `sound="..."` aan een `AppButton`) |
 | Timerwaarden aanpassen | `TURN_SECONDS_OPTIONS` (UI) + de clamp in `reducer.ts:93` |

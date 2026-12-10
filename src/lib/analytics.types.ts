@@ -40,7 +40,8 @@ export type AnalyticsEventParams = {
     | { setting: 'sound_enabled'; enabled: boolean }
     | { setting: 'volume'; volume: number }
     | { setting: 'sound_muted'; sound: string; muted: boolean }
-    | { setting: 'haptics_enabled'; enabled: boolean };
+    | { setting: 'haptics_enabled'; enabled: boolean }
+    | { setting: 'language'; language: string };
   how_to_play_opened: undefined;
   analytics_test: { source: 'settings_button' };
 };

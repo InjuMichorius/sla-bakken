@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { CircleArrowLeft, CircleArrowRight, Check, Lock, ScanLine, SquarePen, Trash, UserPlus } from 'lucide-react-native';
+import { CircleArrowLeft, CircleArrowRight, Check, House, Lock, ScanLine, SquarePen, Trash, UserPlus } from 'lucide-react-native';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { AccountButton } from '@/components/AccountButton';
 import { AppButton } from '@/components/AppButton';
@@ -27,7 +27,7 @@ import { colors, noOutline, radius, spacing, fonts } from '@/theme';
 const TOTAL_STEPS = 3;
 
 export default function SetupScreen() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const {
     state,
     teams,
@@ -41,7 +41,9 @@ export default function SetupScreen() {
     removePlayer,
     setTurnSeconds,
     setWordsPerPlayer,
+    setWordCategory,
     startWordEntry,
+    startCategoryGame,
   } = useGameContext();
   const [step, setStep] = useState(0);
   const lastStep = TOTAL_STEPS - 1;
@@ -83,7 +85,10 @@ export default function SetupScreen() {
     if (!canProceed) return;
     haptics.success();
     commitPendingEdit();
-    startWordEntry();
+    // Met een gekozen categorie vult het spel de woorden zelf en slaan we de
+    // handmatige woordinvoer over.
+    if (state.wordCategory) startCategoryGame(language, state.wordCategory);
+    else startWordEntry();
   };
 
   return (
@@ -92,13 +97,19 @@ export default function SetupScreen() {
       footer={
         <View style={styles.footerRow}>
           <AppButton
-            label={t('common.back')}
+            label={step === 0 ? t('common.home') : t('common.back')}
             variant="ghost"
             size="lg"
             onPress={step === 0 ? goMenu : goBack}
             fullWidth={false}
             sound="decline"
-            icon={<CircleArrowLeft size={18} color={colors.muted} />}
+            icon={
+              step === 0 ? (
+                <House size={18} color={colors.muted} />
+              ) : (
+                <CircleArrowLeft size={18} color={colors.muted} />
+              )
+            }
           />
           <View style={styles.footerGrow}>
             {isLastStep ? (
@@ -136,7 +147,14 @@ export default function SetupScreen() {
           <View style={styles.headingRow}>
             <Text style={styles.heading}>{t('setup.heading')}</Text>
           </View>
-          <GameSettingsCard wordsPerPlayer={state.wordsPerPlayer} turnSeconds={state.turnSeconds} onWords={setWordsPerPlayer} onSeconds={setTurnSeconds} />
+          <GameSettingsCard
+            wordsPerPlayer={state.wordsPerPlayer}
+            turnSeconds={state.turnSeconds}
+            wordCategory={state.wordCategory}
+            onWords={setWordsPerPlayer}
+            onSeconds={setTurnSeconds}
+            onCategory={setWordCategory}
+          />
         </>
       ) : currentTeam ? (
         <TeamCard

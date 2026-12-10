@@ -1,5 +1,8 @@
 import { useEffect, useCallback, useMemo, useReducer, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { Language } from '@/i18n/translations';
+import type { WordCategoryId } from './categories';
+import { isWordCategoryId } from './categories';
 import type { GameAction, TeamScore } from './reducer';
 import { allWords, gameReducer, isSetupValid, rankStandings, teamScoresOf, uid } from './reducer';
 import type { GameState, Team } from './types';
@@ -8,7 +11,7 @@ import { DEFAULT_TURN_SECONDS, DEFAULT_WORDS_PER_PLAYER, MAX_WORDS_PER_PLAYER, M
 
 const STORAGE_KEY = '@sla-bakken/game-settings';
 
-type PersistedGameSettings = { wordsPerPlayer: number; turnSeconds: number };
+type PersistedGameSettings = { wordsPerPlayer: number; turnSeconds: number; wordCategory: WordCategoryId | null };
 
 /** Ingrediëntwaarden die je in de wizard instelt, zodat een volgend spel ze onthoudt. */
 let cachedSettings: PersistedGameSettings | null | undefined;
@@ -23,6 +26,7 @@ function mergeGameSettings(raw: string | null): PersistedGameSettings | null {
     return {
       wordsPerPlayer: Math.max(MIN_WORDS_PER_PLAYER, Math.min(MAX_WORDS_PER_PLAYER, words)) || DEFAULT_WORDS_PER_PLAYER,
       turnSeconds: Math.max(15, Math.min(300, seconds)) || DEFAULT_TURN_SECONDS,
+      wordCategory: isWordCategoryId(parsed.wordCategory) ? parsed.wordCategory : null,
     };
   } catch {
     return null;
@@ -63,6 +67,7 @@ export type GameContextValue = {
   canProceed: boolean;
   setTurnSeconds: (seconds: number) => void;
   setWordsPerPlayer: (count: number) => void;
+  setWordCategory: (category: WordCategoryId | null) => void;
   ensureDefaultTeams: () => void;
   assignAccountPlayer: (userId: string, name: string) => void;
   addTeam: (name: string) => void;
@@ -74,6 +79,7 @@ export type GameContextValue = {
   renamePlayer: (teamId: string, playerId: string, name: string) => void;
   removePlayer: (teamId: string, playerId: string) => void;
   startWordEntry: () => void;
+  startCategoryGame: (language: Language, category: WordCategoryId) => void;
   setPlayerWords: (teamId: string, playerId: string, words: string[]) => void;
   startGame: () => void;
   startRound: (round: number) => void;
@@ -87,18 +93,18 @@ export type GameContextValue = {
   endRound: () => void;
   nextRound: () => void;
   /** Nieuw spel: teams blijven staan, de woorden worden opnieuw ingevuld. */
-  newGame: () => void;
+  newGame: (language?: Language) => void;
   reset: () => void;
 };
 
 export function useGame(): GameContextValue {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
 
-  const [wordsPerPlayer, turnSeconds] = [state.wordsPerPlayer, state.turnSeconds];
-  const typeRef = useRef({ phase: state.phase, wordsPerPlayer, turnSeconds });
+  const [wordsPerPlayer, turnSeconds, wordCategory] = [state.wordsPerPlayer, state.turnSeconds, state.wordCategory];
+  const typeRef = useRef({ phase: state.phase, wordsPerPlayer, turnSeconds, wordCategory });
   useEffect(() => {
-    typeRef.current = { phase: state.phase, wordsPerPlayer, turnSeconds };
-  }, [state.phase, wordsPerPlayer, turnSeconds]);
+    typeRef.current = { phase: state.phase, wordsPerPlayer, turnSeconds, wordCategory };
+  }, [state.phase, wordsPerPlayer, turnSeconds, wordCategory]);
 
   useEffect(() => {
     let active = true;
@@ -106,6 +112,7 @@ export function useGame(): GameContextValue {
       if (!active || !saved || typeRef.current.phase !== 'setup') return;
       if (saved.turnSeconds !== typeRef.current.turnSeconds) dispatch({ type: 'SET_TURN_SECONDS', seconds: saved.turnSeconds });
       if (saved.wordsPerPlayer !== typeRef.current.wordsPerPlayer) dispatch({ type: 'SET_WORDS_PER_PLAYER', count: saved.wordsPerPlayer });
+      if (saved.wordCategory !== typeRef.current.wordCategory) dispatch({ type: 'SET_WORD_CATEGORY', category: saved.wordCategory });
     });
     return () => {
       active = false;
@@ -113,8 +120,8 @@ export function useGame(): GameContextValue {
   }, []);
 
   useEffect(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ wordsPerPlayer, turnSeconds })).catch(() => {});
-  }, [wordsPerPlayer, turnSeconds]);
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ wordsPerPlayer, turnSeconds, wordCategory })).catch(() => {});
+  }, [wordsPerPlayer, turnSeconds, wordCategory]);
 
   const roster = useMemo<RosterEntry[]>(() => {
     const list: RosterEntry[] = [];
@@ -155,6 +162,7 @@ export function useGame(): GameContextValue {
     canProceed: isSetupValid(state),
     setTurnSeconds: (seconds) => send({ type: 'SET_TURN_SECONDS', seconds }),
     setWordsPerPlayer: (count) => send({ type: 'SET_WORDS_PER_PLAYER', count }),
+    setWordCategory: (category) => send({ type: 'SET_WORD_CATEGORY', category }),
     ensureDefaultTeams: () => send({ type: 'ENSURE_DEFAULT_TEAMS' }),
     assignAccountPlayer,
     addTeam: (name) => send({ type: 'ADD_TEAM', name }),
@@ -174,6 +182,7 @@ export function useGame(): GameContextValue {
     renamePlayer: (teamId, playerId, name) => send({ type: 'RENAME_PLAYER', teamId, playerId, name }),
     removePlayer: (teamId, playerId) => send({ type: 'REMOVE_PLAYER', teamId, playerId }),
     startWordEntry: () => send({ type: 'START_WORD_ENTRY' }),
+    startCategoryGame: (language, category) => send({ type: 'START_CATEGORY_GAME', language, category }),
     setPlayerWords: (teamId, playerId, words) => send({ type: 'SET_PLAYER_WORDS', teamId, playerId, words }),
     startGame: () => send({ type: 'START_GAME' }),
     startRound: (round) => send({ type: 'START_ROUND', round }),
@@ -186,7 +195,7 @@ export function useGame(): GameContextValue {
     continueTurn: () => send({ type: 'CONTINUE_TURN' }),
     endRound: () => send({ type: 'END_ROUND' }),
     nextRound: () => send({ type: 'NEXT_ROUND' }),
-    newGame: () => send({ type: 'NEW_GAME' }),
+    newGame: (language) => send({ type: 'NEW_GAME', language }),
     reset: () => send({ type: 'RESET' }),
   };
 }

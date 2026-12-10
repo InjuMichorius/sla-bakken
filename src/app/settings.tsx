@@ -14,6 +14,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmailAuthForm } from '@/components/EmailAuthForm';
 import { Screen } from '@/components/Screen';
 import { useI18n } from '@/i18n/LanguageProvider';
+import { LANGUAGE_OPTIONS } from '@/i18n/languages';
 import { haptics } from '@/lib/haptics';
 import { hasConfirmedProfileName } from '@/lib/profileName';
 import {
@@ -29,7 +30,7 @@ const VOLUME_STEPS = [25, 50, 75, 100];
 const isDev = process.env.NODE_ENV !== 'production';
 
 export default function SettingsScreen() {
-  const { t } = useI18n();
+  const { t, language, setLanguage } = useI18n();
   const { settings, setSoundEnabled, setVolume, toggleMuted, setHaptics, preview } = useFeedback();
   const {
     isConfigured: authConfigured,
@@ -237,15 +238,15 @@ export default function SettingsScreen() {
 
       {isDev ? (
         <>
-          <Text style={styles.section}>Debug — analytics</Text>
+          <Text style={styles.section}>{t('settings.debugSection')}</Text>
           <View style={styles.card}>
             <View style={styles.row}>
               <View style={styles.rowText}>
-                <Text style={styles.rowLabel}>Analytics actief</Text>
+                <Text style={styles.rowLabel}>{t('settings.debugActive')}</Text>
                 <Text style={styles.rowHint}>
                   {isAnalyticsEnabled()
-                    ? 'ja — native Firebase-modules geladen'
-                    : 'nee — Expo Go of een niet-herbouwde build'}
+                    ? t('settings.debugActiveYes')
+                    : t('settings.debugActiveNo')}
                 </Text>
               </View>
             </View>
@@ -256,21 +257,21 @@ export default function SettingsScreen() {
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.debugButton, pressed && styles.pressed]}
               >
-                <Text style={styles.debugButtonText}>Test-event</Text>
+                <Text style={styles.debugButtonText}>{t('settings.debugTestEvent')}</Text>
               </Pressable>
               <Pressable
                 onPress={sendAnalyticsTestNonFatal}
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.debugButton, pressed && styles.pressed]}
               >
-                <Text style={styles.debugButtonText}>Test non-fatal</Text>
+                <Text style={styles.debugButtonText}>{t('settings.debugTestNonFatal')}</Text>
               </Pressable>
               <Pressable
                 onPress={sendAnalyticsTestCrash}
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.debugButton, styles.debugButtonDanger, pressed && styles.pressed]}
               >
-                <Text style={styles.debugButtonDangerText}>Forceer crash</Text>
+                <Text style={styles.debugButtonDangerText}>{t('settings.debugForceCrash')}</Text>
               </Pressable>
             </View>
           </View>
@@ -328,6 +329,8 @@ const styles = StyleSheet.create({
   accountActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.md },
   accountError: { fontFamily: fonts.body, color: colors.danger, fontSize: 13, lineHeight: 18, paddingBottom: spacing.md },
   chips: { flexDirection: 'row', gap: spacing.xs },
+  languageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingBottom: spacing.md },
+  languageChip: { paddingHorizontal: spacing.md },
   chip: {
     minWidth: 52,
     minHeight: 40,
