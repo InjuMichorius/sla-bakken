@@ -67,6 +67,8 @@ export type GameState = {
   currentPlayerIndex: number;
   /** Turns played in the current round; drives strict team rotation. */
   turnsThisRound: number;
+  /** Laatste afgesloten beurt leegde de pot (ipv timer/stop); bepaalt wie na afkeuring verder mag. */
+  lastTurnEmptiedPot: boolean;
   /** Configured in step 3 of the setup wizard. */
   wordsPerPlayer: number;
   turnSeconds: number;
@@ -105,6 +107,7 @@ export const initialGameState: GameState = {
   currentTeamIndex: 0,
   currentPlayerIndex: 0,
   turnsThisRound: 0,
+  lastTurnEmptiedPot: false,
   wordsPerPlayer: DEFAULT_WORDS_PER_PLAYER,
   turnSeconds: DEFAULT_TURN_SECONDS,
   wordCategory: null,

@@ -172,6 +172,15 @@ export function nextPoint(state: GameState): Point {
   return { teamIndex, playerIndex: Math.floor(nextTurn / teamCount) % playerCount };
 }
 
+/** Team/speler die de huidige (net afgesloten) beurt speelde. */
+export function previousPoint(state: GameState): Point {
+  const teamCount = Math.max(1, state.teams.length);
+  const turn = Math.max(0, state.turnsThisRound - 1);
+  const teamIndex = ((state.currentTeamIndex - 1) % teamCount + teamCount) % teamCount;
+  const playerCount = Math.max(1, state.teams[teamIndex]?.players.length ?? 1);
+  return { teamIndex, playerIndex: Math.floor(turn / teamCount) % playerCount };
+}
+
 export function isSetupValid(state: GameState): boolean {
   if (state.teams.length < MIN_TEAMS) return false;
   return state.teams.every((t) => t.players.length >= MIN_PLAYERS_PER_TEAM);
@@ -394,11 +403,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'START_ROUND': {
       const pot = shuffle(allWords(state));
-      // De beurt schuift alleen op bij tijdop of handmatig stoppen. Maakt een
-      // team de pot leeg, dan begint datzelfde team de volgende ronde.
-      const startTeamIndex = state.teams[state.currentTeamIndex]?.players.length
-        ? state.currentTeamIndex
-        : firstTeamWithPlayers(state);
+      // Pot leeggemaakt door goed raden: het team dat leegdemaakte start de volgende ronde.
+      // Bij leegmaken is al doorgeschoven naar volgende team; corrigeer terug.
+      const start = state.lastTurnEmptiedPot ? previousPoint(state) : { teamIndex: state.currentTeamIndex, playerIndex: state.currentPlayerIndex };
+      const startTeamIndex = state.teams[start.teamIndex]?.players.length ? start.teamIndex : firstTeamWithPlayers(state);
       return {
         ...state,
         phase: 'handoff',
@@ -414,6 +422,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         timerStartedAt: null,
         guessStreak: 0,
         wordOpenedAt: null,
+        lastTurnEmptiedPot: false,
         roundResults: [...state.roundResults.filter((r) => r.round !== action.round), { round: action.round, completed: false }],
       };
     }
@@ -453,6 +462,30 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             ]
           : state.acceptedGuesses;
       const { pot, current: next } = redraw(rest, null);
+      if (next == null) {
+        const point = nextPoint(state);
+        return {
+          ...state,
+          scores,
+          pot,
+          currentWord: null,
+          turnPoints: 0,
+          turnPasses: 0,
+          totalWords: state.totalWords + 1,
+          guessStreak: 0,
+          maxGuessStreak: Math.max(state.maxGuessStreak, state.guessStreak + 1),
+          guessTimes,
+          acceptedGuesses,
+          wordOpenedAt: null,
+          phase: 'turnReview',
+          currentTeamIndex: point.teamIndex,
+          currentPlayerIndex: point.playerIndex,
+          turnsThisRound: state.turnsThisRound + 1,
+          lastTurnEmptiedPot: true,
+          timerRemaining: state.turnSeconds,
+          timerStartedAt: null,
+        };
+      }
       return {
         ...state,
         scores,
@@ -464,8 +497,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         maxGuessStreak: Math.max(state.maxGuessStreak, state.guessStreak + 1),
         guessTimes,
         acceptedGuesses,
-        wordOpenedAt: next == null ? null : now,
-        phase: next == null ? 'turnReview' : 'playing',
+        wordOpenedAt: now,
+        phase: 'playing',
       };
     }
 
@@ -550,9 +583,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'CONTINUE_TURN': {
       if (state.phase !== 'turnReview') return state;
-      // Is de pot leeg, dan is de ronde klaar en volgt de tussenstand. Een
-      // afgekeurd woord kan de pot weer vullen; dan gaat het spel gewoon door.
-      return { ...state, phase: state.pot.length === 0 ? 'roundReview' : 'handoff' };
+      // Is de pot leeg, dan is de ronde klaar en volgt de tussenstand.
+      if (state.pot.length === 0) {
+        return { ...state, phase: 'roundReview' };
+      }
+      // Pot was leeggeraakt (team raadde alles) maar er is iets afgekeurd:
+      // beurt gaat door naar het volgende team (al doorgeschoven bij leegmaken).
+      if (state.lastTurnEmptiedPot) {
+        return { ...state, phase: 'handoff', lastTurnEmptiedPot: false };
+      }
+      // Normaal einde (timer/stop): END_TURN heeft al doorgeschoven.
+      return { ...state, phase: 'handoff' };
     }
 
     case 'END_ROUND': {

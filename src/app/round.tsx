@@ -77,8 +77,9 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: spacing.md },
   potBadge: { alignSelf: 'center' },
   heroImage: {
-    width: '28%',
+    width: '100%',
     aspectRatio: 1,
+    maxHeight: 180,
     alignSelf: 'center',
     marginBottom: spacing.xs,
   },

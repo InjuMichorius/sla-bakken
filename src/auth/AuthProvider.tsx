@@ -301,9 +301,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const stats = await recordGameResultsFromSupabase(gameId, results);
         const own = stats.find((row) => row.user_id === session?.user.id);
         if (own) {
-          setProfile((current) =>
-            current ? { ...current, points: own.points, games_played: own.games_played } : current,
-          );
+          try {
+            const fresh = await getProfile(own.user_id);
+            if (fresh) setProfile(fresh);
+          } catch {
+            setProfile((current) =>
+              current ? { ...current, points: own.points, games_played: own.games_played } : current,
+            );
+          }
         }
 
         try {

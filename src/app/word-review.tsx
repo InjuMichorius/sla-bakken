@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Undo2 } from 'lucide-react-native';
+import { Trash2 } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { BackFooter } from '@/components/BackFooter';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -72,7 +72,7 @@ export default function WordReviewScreen() {
                     setPending(guess);
                   }}
                   accessibilityLabel={t('wordReview.rejectLabel', { word: guess.word })}
-                  icon={<Undo2 size={16} color={colors.danger} />}
+                  icon={<Trash2 size={16} color={colors.danger} />}
                   style={styles.rejectButton}
                 />
               </View>
@@ -82,7 +82,7 @@ export default function WordReviewScreen() {
       ) : (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
-            <Undo2 size={28} color={colors.muted} />
+            <Trash2 size={28} color={colors.muted} />
           </View>
           <Text style={styles.emptyText}>{t('wordReview.empty')}</Text>
         </View>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   word: { fontFamily: fonts.display, color: colors.text, fontSize: 22, fontWeight: '400', flex: 1 },
-  score: { fontFamily: fonts.body, color: colors.danger, fontSize: 18, fontWeight: '900' },
+  score: { fontFamily: fonts.body, color: colors.success, fontSize: 18, fontWeight: '900' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
   metaText: { fontFamily: fonts.body, color: colors.muted, fontSize: 13, fontWeight: '700', flex: 1 },

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { CircleArrowLeft, House } from 'lucide-react-native';
+import { CircleArrowLeft, House, Joystick } from 'lucide-react-native';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { AppButton } from '@/components/AppButton';
+import { useGameContext } from '@/game/GameProvider';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { usePreviousIsHome } from '@/lib/backNavigation';
 import { haptics } from '@/lib/haptics';
@@ -11,8 +12,10 @@ import { colors } from '@/theme';
 export function BackFooter({ to = '/' }: { to?: string }) {
   const { play } = useFeedback();
   const { t } = useI18n();
+  const { state } = useGameContext();
   const previousIsHome = usePreviousIsHome();
-  const goesHome = to === '/' && previousIsHome;
+  const inGame = state.phase !== 'setup';
+  const goesHome = !inGame && to === '/' && previousIsHome;
 
   const goBack = () => {
     haptics.light();
@@ -21,12 +24,21 @@ export function BackFooter({ to = '/' }: { to?: string }) {
     else router.replace(to as never);
   };
 
+  const label = inGame ? t('common.continuePlaying') : goesHome ? t('common.home') : t('common.back');
+  const icon = inGame ? (
+    <Joystick size={18} color={colors.muted} />
+  ) : goesHome ? (
+    <House size={18} color={colors.muted} />
+  ) : (
+    <CircleArrowLeft size={18} color={colors.muted} />
+  );
+
   return (
     <AppButton
-      label={goesHome ? t('common.home') : t('common.back')}
+      label={label}
       variant="ghost"
       size="lg"
-      icon={goesHome ? <House size={18} color={colors.muted} /> : <CircleArrowLeft size={18} color={colors.muted} />}
+      icon={icon}
       onPress={goBack}
       sound={null}
     />

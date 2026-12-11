@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Languages, LogOut, Menu as MenuIcon, Pencil, Settings, Undo2, UserRound } from 'lucide-react-native';
+import { Languages, LogOut, Menu as MenuIcon, Settings, Undo2, UserRound } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -10,15 +10,13 @@ import { useI18n } from '@/i18n/LanguageProvider';
 import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
 
-type GameMenuAction = 'edit' | 'end';
-
 export function GameMenu() {
   const { reset, state } = useGameContext();
   const { play } = useFeedback();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<GameMenuAction | null>(null);
+  const [confirmEnd, setConfirmEnd] = useState(false);
 
   const close = () => setOpen(false);
   const canRejectWord =
@@ -38,22 +36,19 @@ export function GameMenu() {
     router.push(path);
   };
 
-  const askConfirm = (action: GameMenuAction) => {
+  const askEnd = () => {
     close();
     haptics.light();
     play('decline');
     // Let the menu Modal finish dismissing before presenting the confirm Modal.
-    setTimeout(() => setConfirmAction(action), 300);
+    setTimeout(() => setConfirmEnd(true), 300);
   };
 
   const confirm = () => {
-    const action = confirmAction;
-    setConfirmAction(null);
-    if (!action) return;
-
+    setConfirmEnd(false);
     haptics.warning();
     reset();
-    router.replace(action === 'edit' ? '/setup' : '/');
+    router.replace('/');
   };
 
   return (
@@ -82,11 +77,6 @@ export function GameMenu() {
           <View style={[styles.panel, { marginTop: insets.top + 56 }]}>
             <Text style={styles.panelTitle}>{t('menu.title')}</Text>
             <MenuItem
-              icon={<Pencil size={18} color={colors.text} />}
-              label={t('menu.editGame')}
-              onPress={() => askConfirm('edit')}
-            />
-            <MenuItem
               icon={<Settings size={18} color={colors.text} />}
               label={t('menu.settings')}
               onPress={() => openRoute('/settings')}
@@ -113,20 +103,20 @@ export function GameMenu() {
               icon={<LogOut size={18} color={colors.danger} />}
               label={t('menu.endGame')}
               danger
-              onPress={() => askConfirm('end')}
+              onPress={askEnd}
             />
           </View>
         </View>
       </Modal>
 
       <ConfirmDialog
-        visible={confirmAction !== null}
-        title={confirmAction === 'edit' ? t('menu.editTitle') : t('quit.title')}
-        message={confirmAction === 'edit' ? t('menu.editMessage') : t('quit.message')}
-        confirmLabel={confirmAction === 'edit' ? t('menu.editConfirm') : t('quit.confirm')}
+        visible={confirmEnd}
+        title={t('quit.title')}
+        message={t('quit.message')}
+        confirmLabel={t('quit.confirm')}
         destructive
         onConfirm={confirm}
-        onCancel={() => setConfirmAction(null)}
+        onCancel={() => setConfirmEnd(false)}
       />
     </>
   );

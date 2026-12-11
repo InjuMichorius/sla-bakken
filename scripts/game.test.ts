@@ -476,9 +476,9 @@ check('een team dat de pot leegmaakt begint ook de volgende ronde', () => {
   s = gameReducer(s, { type: 'START_ROUND', round: 1 });
   assert.equal(s.currentTeamIndex, 1, 'ronde 1 begint bij de gekozen ploeg');
   s = guessWholePot(s);
-  assert.equal(s.currentTeamIndex, 1, 'de pot leegmaken wisselt niet van ploeg');
+  assert.notEqual(s.currentTeamIndex, 1, 'na pot leeg is beurt doorgeschoven');
   s = toRound(s, 2);
-  assert.equal(s.currentTeamIndex, 1, 'dezelfde ploeg begint ronde 2');
+  assert.equal(s.currentTeamIndex, 1, 'de ploeg die de pot leegdemaakte begint ronde 2');
 });
 check('een gestopte beurt geeft de andere ploeg de volgende ronde', () => {
   let s = gameReducer(withWords(seededSetup()), { type: 'START_GAME', startTeamIndex: 0 });

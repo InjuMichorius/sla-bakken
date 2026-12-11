@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check, ClipboardCheck, X } from 'lucide-react-native';
+import { ClipboardCheck, Trash2 } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { GameMenu } from '@/components/GameMenu';
 import { Screen } from '@/components/Screen';
 import { TeamScoreboard } from '@/components/TeamScoreboard';
 import { useGameContext } from '@/game/GameProvider';
+import type { AcceptedGuess } from '@/game/types';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
@@ -14,28 +16,26 @@ export default function TurnReviewScreen() {
   const { state, rejectGuess, continueTurn } = useGameContext();
   const { t } = useI18n();
   const [rejected, setRejected] = useState<Record<string, boolean>>({});
+  const [pending, setPending] = useState<AcceptedGuess | null>(null);
 
-  // Bij een lege pot is de ronde geëindigd zonder END_TURN, dus de beurt is
-  // dan nog niet opgeteld. Vastleggen bij openen, zodat afkeuren de lijst niet
-  // van beurt laat verspringen.
-  const [reviewTurn] = useState(() =>
-    state.currentWord == null ? state.turnsThisRound : state.turnsThisRound - 1
-  );
+  // Beurt is bij review al afgesloten (turnsThisRound is opgehoogd).
+  // Vastleggen bij openen, zodat afkeuren de lijst niet van beurt laat verspringen.
+  const [reviewTurn] = useState(() => Math.max(0, state.turnsThisRound - 1));
   const guesses = state.acceptedGuesses
     .filter((guess) => guess.round === state.currentRound && guess.turn === reviewTurn)
     .slice()
     .reverse();
   const approvedCount = guesses.filter((guess) => !rejected[guess.id]).length;
 
-  const toggle = (id: string) => {
-    haptics.light();
-    setRejected((current) => ({ ...current, [id]: !current[id] }));
+  const confirmReject = () => {
+    if (!pending) return;
+    haptics.warning();
+    setRejected((current) => ({ ...current, [pending.id]: true }));
+    rejectGuess(pending.id);
+    setPending(null);
   };
 
   const proceed = () => {
-    guesses.forEach((guess) => {
-      if (rejected[guess.id]) rejectGuess(guess.id);
-    });
     haptics.medium();
     continueTurn();
   };
@@ -63,27 +63,22 @@ export default function TurnReviewScreen() {
         <View style={styles.list}>
           {guesses.map((guess) => {
             const isRejected = !!rejected[guess.id];
+            if (isRejected) return null;
             return (
-              <View key={guess.id} style={[styles.row, isRejected && styles.rowRejected]}>
+              <View key={guess.id} style={styles.row}>
                 <Text style={styles.word} numberOfLines={2}>
                   {guess.word}
                 </Text>
                 <Pressable
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: !isRejected }}
-                  accessibilityLabel={t('turnReview.toggleLabel', { word: guess.word })}
-                  onPress={() => toggle(guess.id)}
-                  style={({ pressed }) => [
-                    styles.toggle,
-                    isRejected ? styles.approveAction : styles.rejectAction,
-                    pressed && styles.pressed,
-                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('wordReview.rejectLabel', { word: guess.word })}
+                  onPress={() => {
+                    haptics.light();
+                    setPending(guess);
+                  }}
+                  style={({ pressed }) => [styles.rejectButton, pressed && styles.pressed]}
                 >
-                  {isRejected ? (
-                    <Check size={18} color={colors.success} strokeWidth={3} />
-                  ) : (
-                    <X size={18} color={colors.danger} strokeWidth={3} />
-                  )}
+                  <Trash2 size={18} color={colors.danger} />
                 </Pressable>
               </View>
             );
@@ -94,6 +89,16 @@ export default function TurnReviewScreen() {
           <Text style={styles.emptyText}>{t('turnReview.empty')}</Text>
         </View>
       )}
+
+      <ConfirmDialog
+        visible={pending !== null}
+        title={t('wordReview.confirmTitle')}
+        message={pending ? t('turnReview.rejectMessage', { word: pending.word }) : ''}
+        confirmLabel={t('wordReview.confirm')}
+        destructive
+        onConfirm={confirmReject}
+        onCancel={() => setPending(null)}
+      />
     </Screen>
   );
 }
@@ -121,23 +126,22 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.success,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  rowRejected: { borderColor: colors.danger },
-  word: { fontFamily: fonts.display, color: colors.text, fontSize: 20, fontWeight: '400', flex: 1 },
-  toggle: {
+  word: { fontFamily: fonts.display, color: colors.success, fontSize: 20, fontWeight: '400', flex: 1 },
+  rejectButton: {
     width: 38,
     height: 38,
     borderRadius: radius.pill,
     borderWidth: 1,
+    borderColor: colors.danger,
+    backgroundColor: colors.dangerSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rejectAction: { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
-  approveAction: { backgroundColor: colors.successSoft, borderColor: colors.success },
   pressed: { opacity: 0.75 },
   empty: {
     alignItems: 'center',

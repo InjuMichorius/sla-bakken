@@ -12,6 +12,7 @@ export const STRINGS = {
   /* Algemene begrippen */
   'common.back': { nl: 'Terug', en: 'Back', de: 'Zurück', fr: 'Retour' },
   'common.home': { nl: 'Home', en: 'Home', de: 'Start', fr: 'Accueil' },
+  'common.continuePlaying': { nl: 'Verder spelen', en: 'Continue playing', de: 'Weiterspielen', fr: 'Continuer à jouer' },
   'common.cancel': { nl: 'Annuleren', en: 'Cancel', de: 'Abbrechen', fr: 'Annuler' },
   'common.close': { nl: 'Sluiten', en: 'Close', de: 'Schließen', fr: 'Fermer' },
   'common.save': { nl: 'Opslaan', en: 'Save', de: 'Speichern', fr: 'Enregistrer' },
@@ -371,18 +372,18 @@ export const STRINGS = {
   'turnReview.subtitle': { nl: 'Fout: vertaling, deel van het woord of klinkt als.', en: 'Wrong if it is a translation, part of the word, or sounds like it.', de: 'Falsch bei Übersetzung, Wortteil oder wenn es so klingt.', fr: 'Faux : traduction, partie du mot ou ressemble au mot.' },
   'turnReview.empty': { nl: 'Geen woorden geraden in deze beurt.', en: 'No words guessed this turn.', de: 'In diesem Zug wurden keine Wörter geraten.', fr: 'Aucun mot deviné pendant ce tour.' },
   'turnReview.continue': { nl: '{n} goed, doorgaan', en: '{n} correct, continue', de: '{n} richtig, weiter', fr: '{n} correct, continuer' },
-  'turnReview.toggleLabel': { nl: 'Goedkeuring voor {word}', en: 'Approval for {word}', de: 'Freigabe für {word}', fr: 'Validation de {word}' },
+  'turnReview.rejectMessage': { nl: 'Weet je zeker dat “{word}” terug in de pot moet?', en: 'Are you sure “{word}” should go back in the pot?', de: 'Bist du sicher, dass „{word}“ zurück in den Topf soll?', fr: 'Êtes-vous sûr que « {word} » doit retourner dans le pot ?' },
 
   /* Woord afkeuren */
-  'wordReview.title': { nl: 'Woord afkeuren', en: 'Reject a word', de: 'Wort ablehnen', fr: 'Rejeter un mot' },
-  'wordReview.subtitle': { nl: 'Klopt een goedgekeurd woord niet? Keur het af: het woord gaat terug in de pot en het punt gaat van de score af.', en: 'Was a word approved by mistake? Reject it: the word returns to the pot and the point is removed from the score.', de: 'Wurde ein Wort versehentlich gewertet? Lehne es ab: Das Wort kommt zurück in den Topf und der Punkt wird von der Punktzahl abgezogen.', fr: 'Un mot a-t-il été validé par erreur ? Rejetez-le : le mot retourne dans le pot et le point est retiré du score.' },
+  'wordReview.title': { nl: 'Controleer woorden', en: 'Review words', de: 'Wörter prüfen', fr: 'Vérifier les mots' },
+  'wordReview.subtitle': { nl: 'Klopt een goedgekeurd woord niet? Je kunt het terug in de pot leggen. Het punt gaat dan van de score af.', en: 'Was a word approved by mistake? You can put it back in the pot. The point will be removed from the score.', de: 'Wurde ein Wort versehentlich gewertet? Du kannst es zurück in den Topf legen. Der Punkt wird dann von der Punktzahl abgezogen.', fr: 'Un mot a-t-il été validé par erreur ? Vous pouvez le remettre dans le pot. Le point sera retiré du score.' },
   'wordReview.round': { nl: 'Ronde {n}', en: 'Round {n}', de: 'Runde {n}', fr: 'Manche {n}' },
   'wordReview.empty': { nl: 'Er zijn in deze ronde nog geen woorden goedgekeurd.', en: 'No words have been approved in this round yet.', de: 'In dieser Runde wurden noch keine Wörter gewertet.', fr: 'Aucun mot n\'a encore été validé dans cette manche.' },
-  'wordReview.reject': { nl: 'Afkeuren', en: 'Reject', de: 'Ablehnen', fr: 'Rejeter' },
-  'wordReview.rejectLabel': { nl: '{word} afkeuren', en: 'Reject {word}', de: '{word} ablehnen', fr: 'Rejeter {word}' },
-  'wordReview.confirmTitle': { nl: 'Woord afkeuren?', en: 'Reject word?', de: 'Wort ablehnen?', fr: 'Rejeter le mot ?' },
-  'wordReview.confirmMessage': { nl: '“{word}” gaat terug in de pot en {team} verliest 1 punt.', en: '“{word}” returns to the pot and {team} loses 1 point.', de: '„{word}“ kommt zurück in den Topf und {team} verliert 1 Punkt.', fr: '« {word} » retourne dans le pot et {team} perd 1 point.' },
-  'wordReview.confirm': { nl: 'Keur af', en: 'Reject', de: 'Ablehnen', fr: 'Rejeter' },
+  'wordReview.reject': { nl: 'Terug in de pot', en: 'Back to pot', de: 'Zurück in den Topf', fr: 'Remettre dans le pot' },
+  'wordReview.rejectLabel': { nl: '{word} terug in de pot', en: 'Put {word} back in the pot', de: '{word} zurück in den Topf', fr: 'Remettre {word} dans le pot' },
+  'wordReview.confirmTitle': { nl: 'Woord terug in de pot?', en: 'Put word back in pot?', de: 'Wort zurück in den Topf?', fr: 'Remettre le mot dans le pot ?' },
+  'wordReview.confirmMessage': { nl: 'Weet je zeker dat “{word}” terug in de pot moet? {team} verliest 1 punt.', en: 'Are you sure “{word}” should go back in the pot? {team} loses 1 point.', de: 'Bist du sicher, dass „{word}“ zurück in den Topf soll? {team} verliert 1 Punkt.', fr: 'Êtes-vous sûr que « {word} » doit retourner dans le pot ? {team} perd 1 point.' },
+  'wordReview.confirm': { nl: 'Terug in de pot', en: 'Back to pot', de: 'Zurück in den Topf', fr: 'Remettre dans le pot' },
 
   /* Eindstand */
   'summary.newGame': { nl: 'Nieuw spel', en: 'New game', de: 'Neues Spiel', fr: 'Nouvelle partie' },

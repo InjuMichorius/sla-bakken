@@ -165,10 +165,12 @@ export default function HowToPlayScreen() {
       }
       contentStyle={styles.content}
     >
-      <View style={styles.pageHeader}>
-        <Text style={styles.pageTitle}>{t(page.title)}</Text>
-        <Text style={styles.body}>{t(page.body)}</Text>
-      </View>
+      {!page.bare ? (
+        <View style={styles.pageHeader}>
+          <Text style={styles.pageTitle}>{t(page.title)}</Text>
+          <Text style={styles.body}>{t(page.body)}</Text>
+        </View>
+      ) : null}
       <View style={styles.imageSection}>
         <View style={[styles.imageWrap, page.bare && styles.bareImageWrap]}>
           <Image
@@ -195,6 +197,12 @@ export default function HowToPlayScreen() {
           )}
         </View>
       </View>
+      {page.bare ? (
+        <View style={styles.pageHeader}>
+          <Text style={styles.pageTitle}>{t(page.title)}</Text>
+          <Text style={styles.body}>{t(page.body)}</Text>
+        </View>
+      ) : null}
 
       <Modal visible={zoomed} transparent animationType="fade" onRequestClose={() => setZoomed(false)}>
         <Pressable style={styles.zoomModal} onPress={() => setZoomed(false)}>
@@ -211,7 +219,6 @@ export default function HowToPlayScreen() {
             </Pressable>
           </View>
           <Pressable style={styles.zoomContent} onPress={(e) => e.stopPropagation()}>
-            <Text style={styles.zoomTitle}>{t(page.title)}</Text>
             <Image
               source={page.image}
               style={[styles.zoomImage, { aspectRatio: page.aspectRatio }]}
@@ -330,7 +337,7 @@ const styles = StyleSheet.create({
   },
   zoomContent: { width: '100%', maxWidth: 560, alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xxl },
   zoomLabel: { fontFamily: fonts.body, color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', textAlign: 'center' },
-  zoomTitle: { fontFamily: fonts.display, color: colors.text, fontSize: 24, fontWeight: '400', letterSpacing: -0.5, textAlign: 'center', marginBottom: spacing.sm },
+
   zoomImage: { width: '100%', maxHeight: '75%', alignSelf: 'center' },
   pageTitle: { fontFamily: fonts.display, color: colors.text, fontSize: 28, fontWeight: '400', letterSpacing: -0.8, lineHeight: 33 },
   body: { fontFamily: fonts.body, color: colors.muted, fontSize: 15, lineHeight: 23 },

@@ -91,6 +91,7 @@ export default function SummaryScreen() {
       });
     });
 
+    // Server vereist dat de ingelogde speler zelf in de resultaten zit.
     if (!results.has(userId)) return;
 
     const key = `${gameId}:${userId}`;
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   },
   statWide: { flexGrow: 2 },
   statValue: { fontFamily: fonts.display, color: colors.text, fontSize: 22, fontWeight: '400' },
-  statValueWord: { fontFamily: fonts.body, fontSize: 18, maxWidth: '100%' },
+  statValueWord: { fontFamily: fonts.display, color: colors.text, fontSize: 22, fontWeight: '400', maxWidth: '100%' },
   statLabel: { fontFamily: fonts.body, color: colors.muted, fontSize: 11, fontWeight: '600', textAlign: 'center' },
   rounds: { gap: spacing.xs },
   roundRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

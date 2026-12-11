@@ -25,7 +25,7 @@ export default function MainMenuScreen() {
     >
       <View style={styles.hero}>
         <View style={styles.logo}>
-          <Image source={require('../../assets/icon.png')} style={styles.logoImage} resizeMode="contain" />
+          <Image source={require('../../assets/splash-icon.png')} style={styles.logoImage} resizeMode="cover" />
         </View>
         <Text style={styles.title}>Sla Bakken</Text>
         <View style={styles.tagline}>

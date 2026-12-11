@@ -1,7 +1,8 @@
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { CircleArrowLeft, House } from 'lucide-react-native';
+import { CircleArrowLeft, House, Joystick } from 'lucide-react-native';
 import { useFeedback } from '@/audio/FeedbackProvider';
+import { useGameContext } from '@/game/GameProvider';
 import { useI18n } from '@/i18n/LanguageProvider';
 import { usePreviousIsHome } from '@/lib/backNavigation';
 import { haptics } from '@/lib/haptics';
@@ -11,9 +12,11 @@ import { colors } from '@/theme';
 export function BackButton({ to = '/', label }: { to?: string; label?: string }) {
   const { play } = useFeedback();
   const { t } = useI18n();
+  const { state } = useGameContext();
   const previousIsHome = usePreviousIsHome();
-  const goesHome = to === '/' && previousIsHome;
-  const a11yLabel = label ?? (goesHome ? t('common.home') : t('common.back'));
+  const inGame = state.phase !== 'setup';
+  const goesHome = !inGame && to === '/' && previousIsHome;
+  const a11yLabel = label ?? (inGame ? t('common.continuePlaying') : goesHome ? t('common.home') : t('common.back'));
 
   const goBack = () => {
     haptics.light();
@@ -22,6 +25,14 @@ export function BackButton({ to = '/', label }: { to?: string; label?: string })
     else router.replace(to as never);
   };
 
+  const icon = inGame ? (
+    <Joystick size={24} color={colors.text} />
+  ) : goesHome ? (
+    <House size={24} color={colors.text} />
+  ) : (
+    <CircleArrowLeft size={24} color={colors.text} />
+  );
+
   return (
     <Pressable
       onPress={goBack}
@@ -29,7 +40,7 @@ export function BackButton({ to = '/', label }: { to?: string; label?: string })
       accessibilityLabel={a11yLabel}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      {goesHome ? <House size={24} color={colors.text} /> : <CircleArrowLeft size={24} color={colors.text} />}
+      {icon}
     </Pressable>
   );
 }
