@@ -35,6 +35,7 @@ export type GameAction =
   | { type: 'END_ROUND' }
   | { type: 'NEXT_ROUND' }
   | { type: 'NEW_GAME'; language?: Language }
+  | { type: 'EXIT' }
   | { type: 'RESET' };
 
 let idCounter = 0;
@@ -407,6 +408,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // Bij leegmaken is al doorgeschoven naar volgende team; corrigeer terug.
       const start = state.lastTurnEmptiedPot ? previousPoint(state) : { teamIndex: state.currentTeamIndex, playerIndex: state.currentPlayerIndex };
       const startTeamIndex = state.teams[start.teamIndex]?.players.length ? start.teamIndex : firstTeamWithPlayers(state);
+      const startPlayerIndex =
+        start.teamIndex === startTeamIndex && start.playerIndex < (state.teams[startTeamIndex]?.players.length ?? 0)
+          ? start.playerIndex
+          : 0;
       return {
         ...state,
         phase: 'handoff',
@@ -414,7 +419,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         pot,
         currentWord: pot.length > 0 ? pot[pot.length - 1] : null,
         currentTeamIndex: startTeamIndex,
-        currentPlayerIndex: 0,
+        currentPlayerIndex: startPlayerIndex,
         turnsThisRound: 0,
         turnPoints: 0,
         turnPasses: 0,
@@ -651,6 +656,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
       return base;
+    }
+
+    case 'EXIT': {
+      // Terug naar het hoofdmenu: spel wissen, maar teams en instellingen bewaren.
+      return { ...gameReducer(state, { type: 'RESET' }), phase: 'menu' };
     }
 
     case 'RESET': {

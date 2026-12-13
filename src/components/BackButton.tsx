@@ -14,7 +14,7 @@ export function BackButton({ to = '/', label }: { to?: string; label?: string })
   const { t } = useI18n();
   const { state } = useGameContext();
   const previousIsHome = usePreviousIsHome();
-  const inGame = state.phase !== 'setup';
+  const inGame = state.phase !== 'setup' && state.phase !== 'menu';
   const goesHome = !inGame && to === '/' && previousIsHome;
   const a11yLabel = label ?? (inGame ? t('common.continuePlaying') : goesHome ? t('common.home') : t('common.back'));
 

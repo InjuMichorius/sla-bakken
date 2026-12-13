@@ -24,6 +24,7 @@ SplashScreen.preventAutoHideAsync();
  * current phase, so the URL can never drift out of sync with the game state.
  */
 const ROUTE_FOR_PHASE: Record<Phase, string> = {
+  menu: '/',
   setup: '/setup',
   wordEntry: '/words',
   roundIntro: '/round',
@@ -38,7 +39,11 @@ const ROUTE_FOR_PHASE: Record<Phase, string> = {
 const MENU_ROUTES = new Set(['/', '/setup', '/settings', '/languages', '/how-to-play']);
 
 /** Overlays die bovenop de fase-router mogen openen, ook tijdens een actief spel. */
-const OVERLAY_ROUTES = new Set(['/profile', '/settings', '/languages']);
+const OVERLAY_ROUTES = new Set(['/profile', '/leaderboard', '/settings', '/languages']);
+
+function isOverlayRoute(pathname: string) {
+  return OVERLAY_ROUTES.has(pathname) || pathname.startsWith('/player/');
+}
 
 function PhaseRouter() {
   const { state } = useGameContext();
@@ -47,8 +52,10 @@ function PhaseRouter() {
 
   useEffect(() => {
     if (target === pathname) return;
-    if (OVERLAY_ROUTES.has(pathname)) return;
-    if (state.phase === 'setup' && MENU_ROUTES.has(pathname)) return;
+    if (isOverlayRoute(pathname)) return;
+    if (state.phase === 'setup' || state.phase === 'menu') {
+      if (MENU_ROUTES.has(pathname)) return;
+    }
     router.replace(target as never);
   }, [state.phase, target, pathname]);
 

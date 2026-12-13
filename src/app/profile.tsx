@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { LogOut, QrCode, ScanLine, SquarePen, Star, Trash2 } from 'lucide-react-native';
+import { CalendarDays, ChevronRight, Gamepad2, LogOut, QrCode, ScanLine, SquarePen, Star, Trash2, Trophy, User } from 'lucide-react-native';
 import { useAuth } from '@/auth/AuthProvider';
 import { AccountQrDialog } from '@/components/AccountQrDialog';
 import { AppleNameDialog } from '@/components/AppleNameDialog';
@@ -14,15 +14,11 @@ import { EmailAuthForm } from '@/components/EmailAuthForm';
 import { QrScannerDialog } from '@/components/QrScannerDialog';
 import { Screen } from '@/components/Screen';
 import { useI18n } from '@/i18n/LanguageProvider';
+import { getLeaderboard } from '@/lib/auth';
+import { formatDate } from '@/lib/formatDate';
+import { haptics } from '@/lib/haptics';
 import { hasConfirmedProfileName } from '@/lib/profileName';
 import { colors, radius, spacing, fonts } from '@/theme';
-
-function formatDate(value: string | null | undefined, locale: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-}
 
 export default function ProfileScreen() {
   const { t, language } = useI18n();
@@ -34,10 +30,33 @@ export default function ProfileScreen() {
   const [scanFailed, setScanFailed] = useState(false);
   const [nameEditorOpen, setNameEditorOpen] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState<(typeof friends)[number] | null>(null);
+  const [rankEntry, setRankEntry] = useState<{ userId: string; rank: number } | null>(null);
 
   useEffect(() => {
     if (session?.user.id) void refreshProfile();
   }, [refreshProfile, session?.user.id]);
+
+  useEffect(() => {
+    const userId = session?.user.id;
+    if (!userId) return;
+
+    let active = true;
+    getLeaderboard(10)
+      .then((rows) => {
+        if (!active) return;
+        const me = rows.find((row) => row.id === userId);
+        if (me) setRankEntry({ userId, rank: me.rank });
+      })
+      .catch(() => {
+        if (active) setRankEntry(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session?.user.id, profile?.points]);
+
+  const rank = rankEntry && rankEntry.userId === session?.user.id ? rankEntry.rank : null;
 
   const confirmedName = hasConfirmedProfileName(session?.user ?? null) ? profile?.name?.trim() : null;
   const name = confirmedName || t('common.unknown');
@@ -131,7 +150,10 @@ export default function ProfileScreen() {
 
           <View style={styles.card}>
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>{t('profile.name')}</Text>
+              <View style={styles.rowLabelWrap}>
+                <User size={16} color={colors.muted} />
+                <Text style={styles.rowLabel}>{t('profile.name')}</Text>
+              </View>
               <Pressable
                 onPress={() => setNameEditorOpen(true)}
                 accessibilityRole="button"
@@ -145,17 +167,45 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.divider} />
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>{t('profile.points')}</Text>
+              <View style={styles.rowLabelWrap}>
+                <Star size={16} color={colors.muted} />
+                <Text style={styles.rowLabel}>{t('profile.points')}</Text>
+              </View>
               <Text style={styles.rowValue}>{points}</Text>
             </View>
             <View style={styles.divider} />
+            <Pressable
+              onPress={() => {
+                haptics.light();
+                router.push('/leaderboard');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('profile.rank')}: ${rank === null ? '—' : `#${rank}`}`}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            >
+              <View style={styles.rowLabelWrap}>
+                <Trophy size={16} color={colors.muted} />
+                <Text style={styles.rowLabel}>{t('profile.rank')}</Text>
+              </View>
+              <View style={styles.rankRight}>
+                <Text style={styles.rowValue}>{rank === null ? '—' : `#${rank}`}</Text>
+                <ChevronRight size={16} color={colors.muted} />
+              </View>
+            </Pressable>
+            <View style={styles.divider} />
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>{t('profile.gamesPlayed')}</Text>
+              <View style={styles.rowLabelWrap}>
+                <Gamepad2 size={16} color={colors.muted} />
+                <Text style={styles.rowLabel}>{t('profile.gamesPlayed')}</Text>
+              </View>
               <Text style={styles.rowValue}>{gamesPlayed}</Text>
             </View>
             <View style={styles.divider} />
             <View style={styles.row}>
-              <Text style={styles.rowLabel}>{t('profile.firstLogin')}</Text>
+              <View style={styles.rowLabelWrap}>
+                <CalendarDays size={16} color={colors.muted} />
+                <Text style={styles.rowLabel}>{t('profile.firstLogin')}</Text>
+              </View>
               <Text style={styles.rowValue}>{firstLogin ?? t('common.unknown')}</Text>
             </View>
           </View>
@@ -168,18 +218,28 @@ export default function ProfileScreen() {
             {friends.length > 0 ? (
               friends.map((friend) => (
                 <View key={friend.friend_id} style={styles.friendRow}>
-                  <Avatar name={friend.name} color={colors.success} size={36} />
-                  <View style={styles.friendInfo}>
-                    <Text style={styles.friendName} numberOfLines={1}>
-                      {friend.name}
-                    </Text>
-                    <View style={styles.friendPointsRow}>
-                      <Star size={12} color={colors.accent} fill={colors.accent} />
-                      <Text style={styles.friendPoints}>
-                        {t('profile.friendPoints', { n: friend.points ?? 0 })}
+                  <Pressable
+                    onPress={() => {
+                      haptics.light();
+                      router.push(`/player/${friend.friend_id}` as never);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('profile.viewProfile')}: ${friend.name}`}
+                    style={({ pressed }) => [styles.friendMain, pressed && styles.pressed]}
+                  >
+                    <Avatar name={friend.name} color={colors.success} size={36} />
+                    <View style={styles.friendInfo}>
+                      <Text style={styles.friendName} numberOfLines={1}>
+                        {friend.name}
                       </Text>
+                      <View style={styles.friendPointsRow}>
+                        <Star size={12} color={colors.accent} fill={colors.accent} />
+                        <Text style={styles.friendPoints}>
+                          {t('profile.friendPoints', { n: friend.points ?? 0 })}
+                        </Text>
+                      </View>
                     </View>
-                  </View>
+                  </Pressable>
                   <Pressable
                     onPress={() => setFriendToRemove(friend)}
                     accessibilityRole="button"
@@ -377,6 +437,7 @@ const styles = StyleSheet.create({
   friendsTitle: { fontFamily: fonts.body, color: colors.text, fontSize: 16, fontWeight: '900' },
   friendsCount: { fontFamily: fonts.body, color: colors.muted, fontSize: 13, fontWeight: '800' },
   friendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  friendMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   friendInfo: { flex: 1, gap: 2 },
   friendName: { fontFamily: fonts.body, color: colors.text, fontSize: 15, fontWeight: '700' },
   friendPointsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
@@ -415,6 +476,8 @@ const styles = StyleSheet.create({
   rowLabel: { fontFamily: fonts.body, color: colors.muted, fontSize: 14, fontWeight: '700' },
   rowValue: { fontFamily: fonts.body, color: colors.text, fontSize: 15, fontWeight: '800', flexShrink: 1, textAlign: 'right' },
   rowValueButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1 },
+  rowLabelWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rankRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   divider: { height: 1, backgroundColor: colors.border },
   error: { fontFamily: fonts.body, color: colors.danger, fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });

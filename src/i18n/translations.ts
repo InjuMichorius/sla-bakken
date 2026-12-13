@@ -73,6 +73,21 @@ export const STRINGS = {
   'profile.removeFriendTitle': { nl: 'Vriend verwijderen?', en: 'Remove friend?', de: 'Freund entfernen?', fr: 'Retirer l\'ami ?' },
   'profile.removeFriendMessage': { nl: 'Weet je zeker dat je {name} uit je vrienden wilt verwijderen?', en: 'Are you sure you want to remove {name} from your friends?', de: 'Möchtest du {name} wirklich aus deinen Freunden entfernen?', fr: 'Voulez-vous vraiment retirer {name} de vos amis ?' },
   'profile.removeFriendConfirm': { nl: 'Verwijderen', en: 'Remove', de: 'Entfernen', fr: 'Retirer' },
+  'profile.rank': { nl: 'Rang', en: 'Rank', de: 'Rang', fr: 'Classement' },
+  'profile.viewProfile': { nl: 'Bekijk profiel', en: 'View profile', de: 'Profil ansehen', fr: 'Voir le profil' },
+
+  /* Ranglijst */
+  'leaderboard.title': { nl: 'Ranglijst', en: 'Leaderboard', de: 'Rangliste', fr: 'Classement' },
+  'leaderboard.subtitle': { nl: 'De top 10 spelers met de meeste punten.', en: 'The top 10 players with the most points.', de: 'Die Top 10 Spieler mit den meisten Punkten.', fr: 'Les 10 meilleurs joueurs avec le plus de points.' },
+  'leaderboard.loading': { nl: 'Ranglijst laden…', en: 'Loading leaderboard…', de: 'Rangliste wird geladen…', fr: 'Chargement du classement…' },
+  'leaderboard.error': { nl: 'Kon de ranglijst niet laden.', en: 'Could not load the leaderboard.', de: 'Die Rangliste konnte nicht geladen werden.', fr: 'Impossible de charger le classement.' },
+  'leaderboard.empty': { nl: 'Nog geen spelers met punten.', en: 'No players with points yet.', de: 'Noch keine Spieler mit Punkten.', fr: 'Aucun joueur avec des points pour le moment.' },
+  'leaderboard.you': { nl: 'Jij', en: 'You', de: 'Du', fr: 'Vous' },
+  'leaderboard.yourPosition': { nl: 'Jouw positie', en: 'Your position', de: 'Deine Position', fr: 'Votre position' },
+
+  /* Profiel van een andere speler */
+  'player.notFound': { nl: 'Dit profiel bestaat niet meer.', en: 'This profile no longer exists.', de: 'Dieses Profil existiert nicht mehr.', fr: 'Ce profil n\'existe plus.' },
+  'player.error': { nl: 'Kon dit profiel niet laden.', en: 'Could not load this profile.', de: 'Dieses Profil konnte nicht geladen werden.', fr: 'Impossible de charger ce profil.' },
   'auth.iosOnly': { nl: 'Inloggen met Apple is alleen beschikbaar in een iOS-build.', en: 'Sign in with Apple is only available in an iOS build.', de: 'Die Anmeldung mit Apple ist nur in einem iOS-Build verfügbar.', fr: 'La connexion avec Apple n\'est disponible que dans une version iOS.' },
   'auth.or': { nl: 'of', en: 'or', de: 'oder', fr: 'ou' },
   'auth.signInTab': { nl: 'Inloggen', en: 'Sign in', de: 'Anmelden', fr: 'Connexion' },
@@ -173,12 +188,6 @@ export const STRINGS = {
   'gamecard.oneMore': { nl: 'Eén woord meer', en: 'One word more', de: 'Ein Wort mehr', fr: 'Un mot de plus' },
   'gamecard.turnSeconds': { nl: 'Tijd per beurt', en: 'Seconds per turn', de: 'Sekunden pro Zug', fr: 'Secondes par tour' },
   'gamecard.category': { nl: 'Categorie', en: 'Category', de: 'Kategorie', fr: 'Catégorie' },
-  'gamecard.categoryHint': {
-    nl: 'Kies een categorie en het spel vult de woorden zelf in. De woordinvoer wordt dan overgeslagen.',
-    en: 'Pick a category and the game fills in the words itself. The word entry step is then skipped.',
-    de: 'Wähle eine Kategorie und das Spiel füllt die Wörter selbst ein. Die Worteingabe wird dann übersprungen.',
-    fr: 'Choisis une catégorie et le jeu remplit les mots lui-même. La saisie des mots est alors ignorée.',
-  },
   'gamecard.categoryManual': { nl: 'Eigen woorden', en: 'Own words', de: 'Eigene Wörter', fr: 'Mes mots' },
   'gamecard.theRounds': { nl: 'De drie rondes', en: 'The three rounds', de: 'Die drei Runden', fr: 'Les trois manches' },
 
@@ -320,6 +329,7 @@ export const STRINGS = {
   'setup.scanQrTo': { nl: 'Speler scannen voor {team}', en: 'Scan player for {team}', de: 'Spieler für {team} scannen', fr: 'Scanner un joueur pour {team}' },
   'setup.playerAdded': { nl: '{name} is toegevoegd aan dit team.', en: '{name} has been added to this team.', de: '{name} wurde diesem Team hinzugefügt.', fr: '{name} a été ajouté à cette équipe.' },
   'setup.playerAlreadyAdded': { nl: 'Dit account is al als speler toegevoegd.', en: 'This account has already been added as a player.', de: 'Dieses Konto wurde bereits als Spieler hinzugefügt.', fr: 'Ce compte a déjà été ajouté comme joueur.' },
+  'setup.playerNameTaken': { nl: 'Deze naam bestaat al in dit team.', en: 'This name already exists in this team.', de: 'Dieser Name existiert bereits in diesem Team.', fr: 'Ce nom existe déjà dans cette équipe.' },
   'setup.scanUnknown': { nl: 'Dit account bestaat niet meer.', en: 'This account no longer exists.', de: 'Dieses Konto existiert nicht mehr.', fr: 'Ce compte n\'existe plus.' },
   'setup.scanFailed': { nl: 'Kon de QR-code niet lezen. Probeer het opnieuw.', en: 'Could not read the QR code. Try again.', de: 'Der QR-Code konnte nicht gelesen werden. Versuche es erneut.', fr: 'Impossible de lire le QR code. Réessayez.' },
   'setup.playerDefault': { nl: 'Speler {n}', en: 'Player {n}', de: 'Spieler {n}', fr: 'Joueur {n}' },
@@ -386,6 +396,7 @@ export const STRINGS = {
 
   /* Eindstand */
   'summary.newGame': { nl: 'Nieuw spel', en: 'New game', de: 'Neues Spiel', fr: 'Nouvelle partie' },
+  'summary.stopGame': { nl: 'Stop spel', en: 'Stop game', de: 'Spiel stoppen', fr: 'Arrêter la partie' },
   'summary.eyebrow': { nl: 'Eindstand na 3 rondes', en: 'Final results after 3 rounds', de: 'Endergebnis nach 3 Runden', fr: 'Résultats finaux après 3 manches' },
   'summary.everyone': { nl: 'Iedereen', en: 'Everyone', de: 'Alle', fr: 'Tout le monde' },
   'summary.tie': { nl: 'Gewonnen met gelijkspel', en: 'Won by a tie', de: 'Unentschieden gewonnen', fr: 'Gagnant par égalité' },

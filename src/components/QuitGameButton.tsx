@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { LogOut } from 'lucide-react-native';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -11,7 +10,7 @@ import { colors } from '@/theme';
 
 /** Top-left exit for every screen after setup; asks before throwing the game away. */
 export function QuitGameButton() {
-  const { reset } = useGameContext();
+  const { exit } = useGameContext();
   const { play } = useFeedback();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -19,8 +18,7 @@ export function QuitGameButton() {
   const confirm = () => {
     haptics.warning();
     setOpen(false);
-    reset();
-    router.replace('/');
+    exit();
   };
 
   return (

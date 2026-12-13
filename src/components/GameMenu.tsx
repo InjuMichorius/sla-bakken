@@ -11,7 +11,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
 
 export function GameMenu() {
-  const { reset } = useGameContext();
+  const { exit } = useGameContext();
   const { play } = useFeedback();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
@@ -44,8 +44,7 @@ export function GameMenu() {
   const confirm = () => {
     setConfirmEnd(false);
     haptics.warning();
-    reset();
-    router.replace('/');
+    exit();
   };
 
   return (

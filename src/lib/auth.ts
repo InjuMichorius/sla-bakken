@@ -41,6 +41,22 @@ export type Friend = {
   added_at: string;
 };
 
+export type LeaderboardEntry = {
+  id: string;
+  name: string;
+  points: number;
+  rank: number;
+};
+
+export type PublicProfile = {
+  id: string;
+  name: string;
+  points: number;
+  games_played: number;
+  first_login: string;
+  rank: number;
+};
+
 export type AppleSignInResult = {
   canceled: boolean;
   userId: string | null;
@@ -209,6 +225,21 @@ export async function listFriends(): Promise<Friend[]> {
   const { data, error } = await getSupabase().rpc('list_friends');
   if (error) throw error;
   return (data ?? []) as Friend[];
+}
+
+export async function getLeaderboard(limit = 10): Promise<LeaderboardEntry[]> {
+  const { data, error } = await getSupabase().rpc('get_leaderboard', { p_limit: limit });
+  if (error) throw error;
+  return ((data ?? []) as LeaderboardEntry[]).map((entry) => ({ ...entry, rank: Number(entry.rank) }));
+}
+
+export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
+  const { data, error } = await getSupabase().rpc('get_public_profile', { p_user_id: userId });
+  if (error) throw error;
+
+  const row = (Array.isArray(data) ? data[0] : data) as PublicProfile | null | undefined;
+  if (!row) return null;
+  return { ...row, rank: Number(row.rank) };
 }
 
 export async function removeFriend(userId: string): Promise<boolean> {

@@ -101,7 +101,6 @@ export function GameSettingsCard({
 
       <View style={styles.settingBlock}>
         <Text style={styles.settingLabel}>{t('gamecard.category')}</Text>
-        <Text style={styles.settingHint}>{t('gamecard.categoryHint')}</Text>
         <View style={styles.categoryRow}>
           <Pressable
             onPress={() => {

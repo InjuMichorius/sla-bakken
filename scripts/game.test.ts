@@ -480,6 +480,21 @@ check('een team dat de pot leegmaakt begint ook de volgende ronde', () => {
   s = toRound(s, 2);
   assert.equal(s.currentTeamIndex, 1, 'de ploeg die de pot leegdemaakte begint ronde 2');
 });
+check('dezelfde speler die de pot leegmaakt begint de volgende ronde', () => {
+  let s = gameReducer(withWords(seededSetup()), { type: 'START_GAME', startTeamIndex: 1 });
+  s = gameReducer(s, { type: 'START_ROUND', round: 1 });
+  for (let i = 0; i < 3; i++) {
+    s = gameReducer(s, { type: 'START_TURN' });
+    s = gameReducer(s, { type: 'END_TURN' });
+    s = gameReducer(s, { type: 'CONTINUE_TURN' });
+  }
+  assert.equal(s.currentTeamIndex, 1);
+  assert.equal(s.currentPlayerIndex, 1, 'tweede speler van team B is aan zet');
+  s = guessWholePot(s);
+  s = toRound(s, 2);
+  assert.equal(s.currentTeamIndex, 1, 'hetzelfde team begint ronde 2');
+  assert.equal(s.currentPlayerIndex, 1, 'dezelfde speler begint ronde 2');
+});
 check('een gestopte beurt geeft de andere ploeg de volgende ronde', () => {
   let s = gameReducer(withWords(seededSetup()), { type: 'START_GAME', startTeamIndex: 0 });
   s = gameReducer(s, { type: 'START_ROUND', round: 1 });
@@ -526,6 +541,15 @@ check('RESET gaat naar setup maar onthoudt teams en spelernamen', () => {
   s = gameReducer(s, { type: 'SET_WORDS_PER_PLAYER', count: 8 });
   s = gameReducer(s, { type: 'RESET' });
   assert.equal(s.wordsPerPlayer, 8, 'woorden per speler blijft staan voor het volgende spel');
+});
+check('EXIT gaat naar het hoofdmenu en onthoudt teams', () => {
+  const seeded = withWords(seededSetup());
+  let s = gameReducer(seeded, { type: 'START_GAME', startTeamIndex: 0 });
+  s = gameReducer(s, { type: 'START_ROUND', round: 1 });
+  s = gameReducer(s, { type: 'EXIT' });
+  assert.equal(s.phase, 'menu', 'stoppen gaat naar het hoofdmenu');
+  assert.deepEqual(s.teams, seeded.teams, 'teams en spelers blijven bewaard');
+  assert.equal(s.gameId, null, 'het potje is afgelopen');
 });
 check('NEW_GAME houdt teams en begint meteen bij team 1', () => {
   const seeded = withWords(seededSetup());

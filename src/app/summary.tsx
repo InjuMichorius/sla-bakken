@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, StyleSheet, Text, View } from 'react-native';
-import { PartyPopper, RotateCcw, Trophy } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { LogOut, PartyPopper, RotateCcw, Trophy } from 'lucide-react-native';
 import { useAuth } from '@/auth/AuthProvider';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { AppButton } from '@/components/AppButton';
@@ -15,7 +16,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
 
 export default function SummaryScreen() {
-  const { state, standings, newGame } = useGameContext();
+  const { state, standings, reset, exit } = useGameContext();
   const { session, recordGameResults } = useAuth();
   const { play } = useFeedback();
   const { t, language } = useI18n();
@@ -110,7 +111,13 @@ export default function SummaryScreen() {
 
   const playAgain = () => {
     haptics.medium();
-    newGame(language);
+    reset();
+    router.replace('/setup');
+  };
+
+  const stopGame = () => {
+    haptics.warning();
+    exit();
   };
 
   return (
@@ -144,7 +151,27 @@ export default function SummaryScreen() {
           </>
         }
         contentStyle={styles.content}
-        footer={<AppButton label={t('summary.newGame')} size="xl" onPress={playAgain} icon={<RotateCcw size={20} color="#241A00" />} />}
+        footer={
+          <View style={styles.footerRow}>
+            <AppButton
+              label={t('summary.stopGame')}
+              variant="secondary"
+              size="lg"
+              onPress={stopGame}
+              fullWidth={false}
+              sound="decline"
+              icon={<LogOut size={18} color={colors.text} />}
+            />
+            <View style={styles.footerGrow}>
+              <AppButton
+                label={t('summary.newGame')}
+                size="lg"
+                onPress={playAgain}
+                icon={<RotateCcw size={18} color="#241A00" />}
+              />
+            </View>
+          </View>
+        }
       >
       <View style={styles.hero}>
         <View style={styles.iconWrap}>
@@ -232,6 +259,8 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   content: { justifyContent: 'flex-start', gap: spacing.lg },
+  footerRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
+  footerGrow: { flex: 1 },
   hero: { alignItems: 'center', gap: spacing.xs },
   iconWrap: {
     width: 68,

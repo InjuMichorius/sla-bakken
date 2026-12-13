@@ -60,13 +60,22 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 type Translator = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
+function errorText(error: unknown): string {
+  if (typeof error === 'string') return error;
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === 'string') return message;
+  }
+  return '';
+}
+
 function errorMessage(error: unknown, t: Translator): string {
-  if (error instanceof Error && error.message) return error.message;
-  return t('auth.error.generic');
+  const message = errorText(error);
+  return message || t('auth.error.generic');
 }
 
 function emailErrorMessage(error: unknown, t: Translator): string {
-  const message = error instanceof Error ? error.message : '';
+  const message = errorText(error);
 
   if (/invalid login credentials/i.test(message)) return t('auth.error.invalidCredentials');
   if (/email not confirmed/i.test(message)) return t('auth.error.emailNotConfirmed');
@@ -81,7 +90,7 @@ function emailErrorMessage(error: unknown, t: Translator): string {
 }
 
 function nameErrorMessage(error: unknown, t: Translator): string {
-  const message = error instanceof Error ? error.message : '';
+  const message = errorText(error);
 
   if (/name_taken/i.test(message)) return t('auth.error.nameTaken');
   if (/name_too_long/i.test(message)) return t('auth.error.nameTooLong', { n: MAX_PROFILE_NAME_LENGTH });
@@ -93,7 +102,7 @@ function nameErrorMessage(error: unknown, t: Translator): string {
 }
 
 function friendErrorMessage(error: unknown, t: Translator): string {
-  const message = error instanceof Error ? error.message : '';
+  const message = errorText(error);
   if (/invalid_friend/i.test(message)) return t('auth.error.invalidFriend');
   if (/friend_not_found/i.test(message)) return t('auth.error.friendNotFound');
   if (/not_authenticated/i.test(message)) return t('auth.error.signInToAddFriend');

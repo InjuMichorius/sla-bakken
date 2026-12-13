@@ -94,6 +94,8 @@ export type GameContextValue = {
   nextRound: () => void;
   /** Nieuw spel: teams blijven staan, de woorden worden opnieuw ingevuld. */
   newGame: (language?: Language) => void;
+  /** Spel verlaten en terug naar het hoofdmenu. */
+  exit: () => void;
   reset: () => void;
 };
 
@@ -196,6 +198,7 @@ export function useGame(): GameContextValue {
     endRound: () => send({ type: 'END_ROUND' }),
     nextRound: () => send({ type: 'NEXT_ROUND' }),
     newGame: (language) => send({ type: 'NEW_GAME', language }),
+    exit: () => send({ type: 'EXIT' }),
     reset: () => send({ type: 'RESET' }),
   };
 }

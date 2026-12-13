@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Animated, Easing, Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { router } from 'expo-router';
 import { Check, CircleArrowLeft, CircleArrowRight, House, Maximize2, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -80,8 +80,11 @@ const PAGES: HowToPage[] = [
 export default function HowToPlayScreen() {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const [step, setStep] = useState(0);
+  const [pageWidth, setPageWidth] = useState(() => Math.min(windowWidth, 560) - spacing.lg * 2);
   const [zoomed, setZoomed] = useState(false);
+  const [translateX] = useState(() => new Animated.Value(0));
   const tracked = useRef(false);
   const page = PAGES[step];
   const isFirst = step === 0;
@@ -98,10 +101,20 @@ export default function HowToPlayScreen() {
     else router.replace('/');
   };
 
+  const goToStep = (next: number) => {
+    setStep(next);
+    Animated.timing(translateX, {
+      toValue: -next * pageWidth,
+      duration: 300,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  };
+
   const goBack = () => {
     haptics.light();
     if (isFirst) close();
-    else setStep((current) => current - 1);
+    else goToStep(step - 1);
   };
 
   const goNext = () => {
@@ -111,7 +124,7 @@ export default function HowToPlayScreen() {
       return;
     }
     haptics.light();
-    setStep((current) => current + 1);
+    goToStep(step + 1);
   };
 
   return (
@@ -165,44 +178,90 @@ export default function HowToPlayScreen() {
       }
       contentStyle={styles.content}
     >
-      {!page.bare ? (
-        <View style={styles.pageHeader}>
-          <Text style={styles.pageTitle}>{t(page.title)}</Text>
-          <Text style={styles.body}>{t(page.body)}</Text>
-        </View>
-      ) : null}
-      <View style={styles.imageSection}>
-        <View style={[styles.imageWrap, page.bare && styles.bareImageWrap]}>
-          <Image
-            source={page.image}
-            style={[styles.pageImage, page.bare && styles.bareImage, { aspectRatio: page.aspectRatio }]}
-            resizeMode="contain"
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={t(page.title)}
-          />
-          {page.bare ? null : (
-            <Pressable
-              style={styles.zoomButton}
-              onPress={() => {
-                haptics.light();
-                setZoomed(true);
-              }}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t('howto.zoom')}
-            >
-              <Maximize2 size={18} color={colors.text} strokeWidth={2.4} />
-            </Pressable>
-          )}
-        </View>
+      <View
+        style={styles.clip}
+        onLayout={(event) => {
+          const width = event.nativeEvent.layout.width;
+          if (width > 0 && width !== pageWidth) {
+            setPageWidth(width);
+            translateX.setValue(-step * width);
+          }
+        }}
+      >
+        <Animated.View style={[styles.track, { width: pageWidth * PAGES.length, transform: [{ translateX }] }]}>
+          {PAGES.map((item, index) => {
+            const isActive = index === step;
+            const showImage = Math.abs(index - step) <= 1;
+            const header = (
+              <View style={styles.pageHeader}>
+                <Text style={styles.pageTitle}>{t(item.title)}</Text>
+                <Text style={styles.body}>{t(item.body)}</Text>
+              </View>
+            );
+
+            return (
+              <View
+                key={item.title}
+                style={[styles.page, { width: pageWidth }]}
+                accessibilityElementsHidden={!isActive}
+                importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
+              >
+                {item.bare ? null : header}
+                <View style={styles.imageSection}>
+                  <View style={[styles.imageWrap, item.bare && styles.bareImageWrap]}>
+                    {showImage ? (
+                      <Image
+                        source={item.image}
+                        style={[styles.pageImage, item.bare && styles.bareImage, { aspectRatio: item.aspectRatio }]}
+                        resizeMode="contain"
+                        accessible={isActive}
+                        accessibilityRole="image"
+                        accessibilityLabel={isActive ? t(item.title) : undefined}
+                      />
+                    ) : (
+                      <View style={[styles.pageImage, item.bare && styles.bareImage, { aspectRatio: item.aspectRatio }]} />
+                    )}
+                    {item.bare ? null : (
+                      <Pressable
+                        style={styles.zoomButton}
+                        onPress={() => {
+                          haptics.light();
+                          setZoomed(true);
+                        }}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('howto.zoom')}
+                      >
+                        <Maximize2 size={18} color={colors.text} strokeWidth={2.4} />
+                      </Pressable>
+                    )}
+                  </View>
+                </View>
+                {item.bare ? header : null}
+                {item.rules ? (
+                  <View style={styles.rulesCard}>
+                    <Text style={styles.rulesTitle}>{t('howto.remember')}</Text>
+                    {item.rules.map((rule) => (
+                      <View key={rule} style={styles.ruleRow}>
+                        <View style={styles.bullet} />
+                        <Text style={styles.ruleText}>{t(rule)}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+                {item.note ? (
+                  <View style={styles.noteCard}>
+                    <View style={styles.noteIcon}>
+                      <Check size={16} color={colors.accent} strokeWidth={3} />
+                    </View>
+                    <Text style={styles.noteText}>{t(item.note)}</Text>
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </Animated.View>
       </View>
-      {page.bare ? (
-        <View style={styles.pageHeader}>
-          <Text style={styles.pageTitle}>{t(page.title)}</Text>
-          <Text style={styles.body}>{t(page.body)}</Text>
-        </View>
-      ) : null}
 
       <Modal visible={zoomed} transparent animationType="fade" onRequestClose={() => setZoomed(false)}>
         <Pressable style={styles.zoomModal} onPress={() => setZoomed(false)}>
@@ -230,33 +289,15 @@ export default function HowToPlayScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-
-      {page.rules ? (
-        <View style={styles.rulesCard}>
-          <Text style={styles.rulesTitle}>{t('howto.remember')}</Text>
-          {page.rules.map((rule) => (
-            <View key={rule} style={styles.ruleRow}>
-              <View style={styles.bullet} />
-              <Text style={styles.ruleText}>{t(rule)}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {page.note ? (
-        <View style={styles.noteCard}>
-          <View style={styles.noteIcon}>
-            <Check size={16} color={colors.accent} strokeWidth={3} />
-          </View>
-          <Text style={styles.noteText}>{t(page.note)}</Text>
-        </View>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   content: { justifyContent: 'flex-start', gap: spacing.xl },
+  clip: { width: '100%', overflow: 'hidden' },
+  track: { flexDirection: 'row', alignItems: 'flex-start' },
+  page: { gap: spacing.xl },
   topBarSide: { width: 44 },
   steps: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   stepTrack: { flexDirection: 'row', alignItems: 'center' },

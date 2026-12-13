@@ -14,7 +14,7 @@ export function BackFooter({ to = '/' }: { to?: string }) {
   const { t } = useI18n();
   const { state } = useGameContext();
   const previousIsHome = usePreviousIsHome();
-  const inGame = state.phase !== 'setup';
+  const inGame = state.phase !== 'setup' && state.phase !== 'menu';
   const goesHome = !inGame && to === '/' && previousIsHome;
 
   const goBack = () => {

@@ -1,8 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { CircleArrowLeft, CircleArrowRight, Check, House, Lock, ScanLine, SquarePen, Trash2, UserPlus } from 'lucide-react-native';
+import { CircleArrowLeft, CircleArrowRight, Check, House, Joystick, Lock, ScanLine, SquarePen, Trash2, UserPlus } from 'lucide-react-native';
 import { useFeedback } from '@/audio/FeedbackProvider';
+import { useAuth } from '@/auth/AuthProvider';
 import { AccountButton } from '@/components/AccountButton';
 import { AppButton } from '@/components/AppButton';
 import { Avatar } from '@/components/Avatar';
@@ -46,9 +47,11 @@ export default function SetupScreen() {
     startCategoryGame,
   } = useGameContext();
   const [step, setStep] = useState(0);
+  const { width: windowWidth } = useWindowDimensions();
+  const [pageWidth, setPageWidth] = useState(() => Math.min(windowWidth, 560) - spacing.lg * 2);
+  const [translateX] = useState(() => new Animated.Value(0));
   const lastStep = TOTAL_STEPS - 1;
-  const currentTeam = teams[step];
-  const teamCardRef = useRef<{ commit: () => void }>(null);
+  const teamCardRefs = useRef<({ commit: () => void } | null)[]>([]);
   const setupTracked = useRef(false);
 
   useEffect(() => {
@@ -62,16 +65,27 @@ export default function SetupScreen() {
   }, [teams.length, ensureDefaultTeams]);
 
   const isLastStep = step >= lastStep;
-  const commitPendingEdit = () => teamCardRef.current?.commit();
+  const commitPendingEdit = () => {
+    teamCardRefs.current.forEach((handle) => handle?.commit());
+  };
+  const goToStep = (next: number) => {
+    setStep(next);
+    Animated.timing(translateX, {
+      toValue: -next * pageWidth,
+      duration: 300,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  };
   const goNext = () => {
     haptics.light();
     commitPendingEdit();
-    setStep((s) => Math.min(lastStep, s + 1));
+    goToStep(Math.min(lastStep, step + 1));
   };
   const goBack = () => {
     haptics.light();
     commitPendingEdit();
-    setStep((s) => Math.max(0, s - 1));
+    goToStep(Math.max(0, step - 1));
   };
 
   const goMenu = () => {
@@ -113,7 +127,7 @@ export default function SetupScreen() {
           />
           <View style={styles.footerGrow}>
             {isLastStep ? (
-              <AppButton label={t('setup.startGame')} size="lg" onPress={start} disabled={!canProceed} icon={<CircleArrowRight size={18} color="#241A00" />} />
+              <AppButton label={t('setup.startGame')} size="lg" onPress={start} disabled={!canProceed} icon={<Joystick size={18} color="#241A00" />} />
             ) : (
               <AppButton label={t('setup.next')} size="lg" onPress={goNext} icon={<CircleArrowRight size={18} color="#241A00" />} />
             )}
@@ -142,34 +156,63 @@ export default function SetupScreen() {
       }
     >
 
-      {isLastStep ? (
-        <>
-          <View style={styles.headingRow}>
-            <Text style={styles.heading}>{t('setup.heading')}</Text>
-          </View>
-          <GameSettingsCard
-            wordsPerPlayer={state.wordsPerPlayer}
-            turnSeconds={state.turnSeconds}
-            wordCategory={state.wordCategory}
-            onWords={setWordsPerPlayer}
-            onSeconds={setTurnSeconds}
-            onCategory={setWordCategory}
-          />
-        </>
-      ) : currentTeam ? (
-        <TeamCard
-          ref={teamCardRef}
-          key={currentTeam.id}
-          team={currentTeam}
-          otherTeams={teams.filter((t) => t.id !== currentTeam.id)}
-          onRename={(name) => renameTeam(currentTeam.id, name)}
-          onPickColor={(color) => setTeamColor(currentTeam.id, color)}
-          onRenamePlayer={(playerId, name) => renamePlayer(currentTeam.id, playerId, name)}
-          onRemovePlayer={(playerId) => removePlayer(currentTeam.id, playerId)}
-          onAddPlayer={() => addPlayer(currentTeam.id, t('setup.playerDefault', { n: currentTeam.players.length + 1 }))}
-          onAddAccountPlayer={(userId, name) => addAccountPlayer(currentTeam.id, userId, name)}
-        />
-      ) : null}
+      <View
+        style={styles.clip}
+        onLayout={(event) => {
+          const width = event.nativeEvent.layout.width;
+          if (width > 0 && width !== pageWidth) {
+            setPageWidth(width);
+            translateX.setValue(-step * width);
+          }
+        }}
+      >
+        <Animated.View style={[styles.track, { width: pageWidth * TOTAL_STEPS, transform: [{ translateX }] }]}>
+          {Array.from({ length: TOTAL_STEPS }, (_, index) => {
+            const isActive = index === step;
+            const team = teams[index];
+
+            return (
+              <View
+                key={index}
+                style={[styles.page, { width: pageWidth }]}
+                accessibilityElementsHidden={!isActive}
+                importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
+              >
+                {index === lastStep ? (
+                  <>
+                    <View style={styles.headingRow}>
+                      <Text style={styles.heading}>{t('setup.heading')}</Text>
+                    </View>
+                    <GameSettingsCard
+                      wordsPerPlayer={state.wordsPerPlayer}
+                      turnSeconds={state.turnSeconds}
+                      wordCategory={state.wordCategory}
+                      onWords={setWordsPerPlayer}
+                      onSeconds={setTurnSeconds}
+                      onCategory={setWordCategory}
+                    />
+                  </>
+                ) : team ? (
+                  <TeamCard
+                    ref={(handle) => {
+                      teamCardRefs.current[index] = handle;
+                    }}
+                    key={team.id}
+                    team={team}
+                    otherTeams={teams.filter((entry) => entry.id !== team.id)}
+                    onRename={(name) => renameTeam(team.id, name)}
+                    onPickColor={(color) => setTeamColor(team.id, color)}
+                    onRenamePlayer={(playerId, name) => renamePlayer(team.id, playerId, name)}
+                    onRemovePlayer={(playerId) => removePlayer(team.id, playerId)}
+                    onAddPlayer={() => addPlayer(team.id, t('setup.playerDefault', { n: team.players.length + 1 }))}
+                    onAddAccountPlayer={(userId, name) => addAccountPlayer(team.id, userId, name)}
+                  />
+                ) : null}
+              </View>
+            );
+          })}
+        </Animated.View>
+      </View>
     </Screen>
   );
 }
@@ -198,6 +241,7 @@ const TeamCard = forwardRef<{ commit: () => void }, TeamCardProps>(function Team
   const [scanFailed, setScanFailed] = useState(false);
   const { play } = useFeedback();
   const { t, language } = useI18n();
+  const { session, addFriend } = useAuth();
   const color = team.color;
   const otherTeamNames = otherTeams.map((t) => t.name);
 
@@ -444,7 +488,14 @@ const TeamCard = forwardRef<{ commit: () => void }, TeamCardProps>(function Team
                 return;
               }
 
+              if (isNameTaken(identity.name, team.players.map((player) => player.name))) {
+                setScanFailed(true);
+                setScanMessage(t('setup.playerNameTaken'));
+                return;
+              }
+
               onAddAccountPlayer(userId, identity.name);
+              if (session) void addFriend(userId);
               haptics.success();
               play('accept');
               setScanMessage(t('setup.playerAdded', { name: identity.name }));
@@ -546,6 +597,10 @@ const styles = StyleSheet.create({
   stepDotText: { fontFamily: fonts.body, color: colors.muted, fontSize: 13, fontWeight: '900' },
   stepDotTextActive: { color: '#241A00' },
   stepLine: { width: 56, height: 2, borderRadius: 1, backgroundColor: colors.border },
+
+  clip: { width: '100%', overflow: 'hidden' },
+  track: { flexDirection: 'row', alignItems: 'flex-start' },
+  page: { gap: spacing.lg },
 
   teamBlock: { gap: spacing.lg },
   teamNameRow: {
