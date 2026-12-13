@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Languages, LogOut, Menu as MenuIcon, Settings, Undo2, UserRound } from 'lucide-react-native';
+import { Languages, LogOut, Menu as MenuIcon, Settings, UserRound } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -11,7 +11,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, radius, spacing, fonts } from '@/theme';
 
 export function GameMenu() {
-  const { reset, state } = useGameContext();
+  const { reset } = useGameContext();
   const { play } = useFeedback();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
@@ -19,9 +19,6 @@ export function GameMenu() {
   const [confirmEnd, setConfirmEnd] = useState(false);
 
   const close = () => setOpen(false);
-  const canRejectWord =
-    (state.phase === 'playing' || state.phase === 'handoff' || state.phase === 'turnReview') &&
-    state.acceptedGuesses.some((guess) => guess.round === state.currentRound);
 
   const openMenu = () => {
     haptics.light();
@@ -29,7 +26,7 @@ export function GameMenu() {
     setOpen(true);
   };
 
-  const openRoute = (path: '/settings' | '/languages' | '/profile' | '/word-review') => {
+  const openRoute = (path: '/settings' | '/languages' | '/profile') => {
     close();
     haptics.light();
     play('accept');
@@ -91,13 +88,6 @@ export function GameMenu() {
               label={t('menu.profile')}
               onPress={() => openRoute('/profile')}
             />
-            {canRejectWord ? (
-              <MenuItem
-                icon={<Undo2 size={18} color={colors.text} />}
-                label={t('menu.rejectWord')}
-                onPress={() => openRoute('/word-review')}
-              />
-            ) : null}
             <View style={styles.divider} />
             <MenuItem
               icon={<LogOut size={18} color={colors.danger} />}

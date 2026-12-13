@@ -78,6 +78,7 @@ export default function SummaryScreen() {
   }, [confetti]);
 
   const recorded = useRef<string | null>(null);
+  const recording = useRef(false);
   useEffect(() => {
     const userId = session?.user.id;
     const gameId = state.gameId;
@@ -95,14 +96,15 @@ export default function SummaryScreen() {
     if (!results.has(userId)) return;
 
     const key = `${gameId}:${userId}`;
-    if (recorded.current === key) return;
+    if (recorded.current === key || recording.current) return;
 
-    recorded.current = key;
+    recording.current = true;
     void recordGameResults(
       gameId,
       Array.from(results, ([playerId, points]) => ({ userId: playerId, points })),
     ).then((stats) => {
-      if (stats.length === 0) recorded.current = null;
+      recording.current = false;
+      if (stats.length > 0) recorded.current = key;
     });
   }, [recordGameResults, session?.user.id, standings, state.gameId, state.phase, state.teams]);
 

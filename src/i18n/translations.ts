@@ -34,7 +34,6 @@ export const STRINGS = {
   'menu.title': { nl: 'Spelmenu', en: 'Game menu', de: 'Spielmenü', fr: 'Menu du jeu' },
   'menu.editGame': { nl: 'Spel aanpassen', en: 'Edit game', de: 'Spiel bearbeiten', fr: 'Modifier la partie' },
   'menu.profile': { nl: 'Profiel', en: 'Profile', de: 'Profil', fr: 'Profil' },
-  'menu.rejectWord': { nl: 'Woord afkeuren', en: 'Reject word', de: 'Wort ablehnen', fr: 'Rejeter un mot' },
   'menu.endGame': { nl: 'Spel beëindigen', en: 'End game', de: 'Spiel beenden', fr: 'Terminer la partie' },
   'menu.editTitle': { nl: 'Spel aanpassen?', en: 'Edit game?', de: 'Spiel bearbeiten?', fr: 'Modifier la partie?' },
   'menu.editMessage': { nl: 'Het huidige potje wordt beëindigd en je gaat terug naar de spelinstellingen. Teams en spelers blijven bewaard.', en: 'The current game will end and you will return to the game settings. Teams and players are kept.', de: 'Das aktuelle Spiel wird beendet und du kehrt zu den Spieleinstellungen zurück. Teams und Spieler bleiben erhalten.', fr: 'La partie en cours se termine et vous revenez aux réglages du jeu. Les équipes et joueurs sont conservés.' },

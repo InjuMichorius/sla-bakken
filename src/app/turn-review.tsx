@@ -133,8 +133,8 @@ const styles = StyleSheet.create({
   },
   word: { fontFamily: fonts.display, color: colors.success, fontSize: 20, fontWeight: '400', flex: 1 },
   rejectButton: {
-    width: 38,
-    height: 38,
+    width: 34,
+    height: 34,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.danger,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { LogOut, QrCode, ScanLine, SquarePen, Star, Trash2 } from 'lucide-react-native';
@@ -26,7 +26,7 @@ function formatDate(value: string | null | undefined, locale: string): string | 
 
 export default function ProfileScreen() {
   const { t, language } = useI18n();
-  const { isConfigured, isLoading, session, profile, friends, error, signOut, addFriend, removeFriend } = useAuth();
+  const { isConfigured, isLoading, session, profile, friends, error, signOut, addFriend, removeFriend, refreshProfile } = useAuth();
   const [signOutVisible, setSignOutVisible] = useState(false);
   const [qrVisible, setQrVisible] = useState(false);
   const [scannerVisible, setScannerVisible] = useState(false);
@@ -34,6 +34,10 @@ export default function ProfileScreen() {
   const [scanFailed, setScanFailed] = useState(false);
   const [nameEditorOpen, setNameEditorOpen] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState<(typeof friends)[number] | null>(null);
+
+  useEffect(() => {
+    if (session?.user.id) void refreshProfile();
+  }, [refreshProfile, session?.user.id]);
 
   const confirmedName = hasConfirmedProfileName(session?.user ?? null) ? profile?.name?.trim() : null;
   const name = confirmedName || t('common.unknown');

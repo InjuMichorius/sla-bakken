@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { CircleArrowLeft, CircleArrowRight, Check, House, Lock, ScanLine, SquarePen, Trash, UserPlus } from 'lucide-react-native';
+import { CircleArrowLeft, CircleArrowRight, Check, House, Lock, ScanLine, SquarePen, Trash2, UserPlus } from 'lucide-react-native';
 import { useFeedback } from '@/audio/FeedbackProvider';
 import { AccountButton } from '@/components/AccountButton';
 import { AppButton } from '@/components/AppButton';
@@ -367,7 +367,7 @@ const TeamCard = forwardRef<{ commit: () => void }, TeamCardProps>(function Team
                       accessibilityLabel={t('setup.removePlayer', { name: translateDefaultPlayerName(player.name, language) })}
                       style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}
                     >
-                      <Trash size={16} color={colors.accent} />
+                      <Trash2 size={16} color={colors.danger} />
                     </Pressable>
                   ) : null}
                 </>
@@ -606,14 +606,14 @@ const styles = StyleSheet.create({
   },
   playerNameWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   removeButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 34,
+    height: 34,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: colors.accent,
+    borderColor: colors.danger,
   },
   playerName: { fontFamily: fonts.body, color: colors.text, fontSize: 17, fontWeight: '700' },
   playerActions: { flexDirection: 'row', gap: spacing.sm },
